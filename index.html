@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4A1535">
+<title>Pedidos da Confeitaria</title>
+<link rel="stylesheet" href="css/tailwind.css">
+<link rel="stylesheet" href="css/fontes.css">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body class="bg-creme text-cacau antialiased">
+
+<header class="bg-terra text-white">
+  <div class="mx-auto max-w-5xl px-4 py-4 flex items-center gap-3">
+    <i data-lucide="cake-slice" class="w-8 h-8 shrink-0"></i>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-xl font-bold leading-tight">Pedidos da Confeitaria</h1>
+      <p id="hojeTexto" class="text-sm text-rose-100"></p>
+    </div>
+    <button id="btnNovoTopo" class="hidden sm:flex btn bg-white text-terra"><i data-lucide="plus"></i>Novo pedido</button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-4 pb-32">
+  <div id="aviso" role="alert" class="hidden mt-3 rounded-xl border-2 border-red-700 bg-red-50 p-3 font-semibold text-red-800"></div>
+
+  <section class="agenda grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3" aria-label="Resumo">
+    <button data-ir="hoje" class="card p-3 text-left"><span class="rotulo">Para hoje</span><strong id="rHoje" class="block text-2xl">0</strong></button>
+    <button data-ir="abertos" class="card p-3 text-left"><span class="rotulo">Em aberto</span><strong id="rAbertos" class="block text-2xl">0</strong></button>
+    <div class="card p-3 min-w-0 col-span-2 sm:col-span-1"><span class="rotulo">A receber</span><strong id="rReceber" class="block text-2xl text-terra whitespace-nowrap">R$ 0,00</strong><small id="rOrcamentos" class="hidden block text-sm text-suave"></small></div>
+  </section>
+  <p id="rAtrasados" class="agenda hidden mt-2 rounded-xl bg-red-700 text-white font-semibold px-3 py-2"></p>
+
+  <div class="agenda sticky top-0 z-10 bg-creme pt-3 pb-2 space-y-2">
+    <nav id="abas" class="grid grid-cols-5 gap-1 rounded-2xl bg-areia p-1">
+      <button class="aba" data-f="todos">Todos</button>
+      <button class="aba" data-f="hoje">Hoje</button>
+      <button class="aba" data-f="amanha">Amanhã</button>
+      <button class="aba" data-f="abertos">Em aberto</button>
+      <button class="aba" data-f="entregues">Entregues</button>
+    </nav>
+    <label class="relative block">
+      <span class="sr-only">Buscar por nome do cliente</span>
+      <i data-lucide="search" class="absolute left-3 top-3.5 text-suave pointer-events-none"></i>
+      <input id="busca" type="search" class="campo pl-11" placeholder="Buscar cliente pelo nome" autocomplete="off">
+    </label>
+  </div>
+
+  <div id="lista" class="agenda"></div>
+  <div id="vazio" class="agenda hidden card p-8 text-center text-suave"></div>
+
+  <section class="mt-10 border-t border-borda pt-4 text-center">
+    <p class="text-sm text-suave mb-2">Os pedidos ficam salvos só neste navegador. <span id="ultimoBackup"></span></p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <button id="btnExportar" class="btn btn-leve"><i data-lucide="download"></i>Exportar Backup</button>
+      <button id="btnRestaurar" class="btn btn-leve"><i data-lucide="upload"></i>Restaurar Backup</button>
+      <input id="arquivo" type="file" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+</main>
+
+<button id="btnNovo" class="sm:hidden fixed z-20 right-4 left-4 bottom-4 btn bg-terra text-white text-lg shadow-lg min-h-[3.5rem]"><i data-lucide="plus"></i>Novo pedido</button>
+
+<dialog id="modal" class="tela">
+  <form id="form" novalidate class="flex flex-col h-full max-h-[inherit]">
+    <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-2">
+      <h2 id="tituloForm" class="text-lg font-bold">Novo pedido</h2>
+      <button type="button" id="btnFechar" class="btn btn-leve !px-3" aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
+      <label class="bloco">Nome do cliente *<input name="nome" class="campo" required autocomplete="off"></label>
+      <label class="bloco">Telefone (WhatsApp) *<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" class="campo" required placeholder="(71) 99999-9999"></label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="bloco min-w-0">Data da entrega *<input name="data" type="date" class="campo" required></label>
+        <label class="bloco min-w-0">Hora *<input name="hora" type="time" class="campo" required></label>
+      </div>
+      <label class="bloco">Itens do pedido *<textarea name="itens" rows="3" class="campo" required placeholder="Ex: Bolo 2kg Ninho com Morango + 50 brigadeiros"></textarea></label>
+      <label class="bloco">Observações<textarea name="obs" rows="2" class="campo" placeholder="Ex: topo de bolo, alergias"></textarea></label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="bloco min-w-0">Valor total (R$) *<input name="total" inputmode="decimal" class="campo" required placeholder="0,00"></label>
+        <label class="bloco min-w-0">Sinal pago (R$)<input name="sinal" inputmode="decimal" class="campo" placeholder="0,00"></label>
+      </div>
+      <div class="rounded-xl bg-areia p-3 flex justify-between items-center gap-2"><span class="font-semibold">Restante a pagar</span><output id="restante" class="text-xl font-bold text-terra">R$ 0,00</output></div>
+      <fieldset>
+        <legend class="font-semibold mb-1">Forma de entrega</legend>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="opcao"><input type="radio" name="forma" value="retirada" checked class="sr-only"><span><i data-lucide="store"></i>Retirada</span></label>
+          <label class="opcao"><input type="radio" name="forma" value="entrega" class="sr-only"><span><i data-lucide="truck"></i>Entrega</span></label>
+        </div>
+      </fieldset>
+      <label id="blocoEndereco" class="bloco hidden">Endereço de entrega *<textarea name="endereco" rows="2" class="campo" placeholder="Rua, número, bairro, referência"></textarea></label>
+      <label class="bloco">Status<select name="status" class="campo"></select></label>
+    </div>
+    <div class="border-t border-borda p-3">
+      <p id="erro" role="alert" class="hidden mb-2 font-semibold text-red-700"></p>
+      <div class="flex gap-2">
+        <button type="button" id="btnExcluir" class="btn btn-leve !text-red-700"><i data-lucide="trash-2"></i>Excluir</button>
+        <button type="button" id="btnSalvar" class="btn bg-terra text-white flex-1 text-lg"><i data-lucide="check"></i>Salvar pedido</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pergunta" class="caixa">
+  <p id="perguntaTexto" class="mb-4 text-lg"></p>
+  <div id="perguntaBotoes" class="grid gap-2"></div>
+</dialog>
+
+<div id="toast" role="status" class="hidden fixed z-30 left-4 right-4 bottom-24 sm:bottom-6 mx-auto max-w-md rounded-xl bg-cacau text-white px-4 py-3 text-center font-semibold shadow-lg"></div>
+
+<script src="js/icones.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utilitarios.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/telefone.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/formulario.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

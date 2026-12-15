@@ -1,0 +1,39 @@
+/* Validação dos registros e persistência no localStorage; estado dos pedidos */
+'use strict';
+
+function validar(p) {
+  if (!p || typeof p !== 'object') return null;
+  const txt = v => typeof v === 'string' ? v : '';
+  if (!txt(p.nome).trim() || !/^\d{4}-\d{2}-\d{2}$/.test(p.data) || !/^\d{2}:\d{2}$/.test(p.hora)) return null;
+  const n = v => Number.isFinite(v) && v >= 0 ? Math.round(v) : 0;
+  if (isNaN(new Date(`${p.data}T${p.hora}`))) return null;
+  return { id: txt(p.id) || novoId(), nome: txt(p.nome), telefone: txt(p.telefone), data: p.data, hora: p.hora,
+    itens: txt(p.itens), obs: txt(p.obs), total: n(p.total), sinal: n(p.sinal),
+    forma: p.forma === 'entrega' ? 'entrega' : 'retirada', endereco: txt(p.endereco),
+    status: Object.hasOwn(STATUS, p.status) ? p.status : 'orcamento', atualizado: n(p.atualizado) };
+}
+
+const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+function carregar() {
+  let bruto;
+  try { bruto = localStorage.getItem(CHAVE); }
+  catch { avisar('Este navegador não permite salvar dados aqui. Abra o arquivo no Chrome, fora do modo anônimo.'); return []; }
+  if (!bruto) return [];
+  try {
+    const arr = JSON.parse(bruto);
+    if (!Array.isArray(arr)) throw 0;
+    const bons = arr.map(validar).filter(Boolean);
+    if (bons.length !== arr.length) throw bons;
+    return bons;
+  } catch (e) {
+    try { localStorage.setItem(CHAVE + '.danificado.' + Date.now(), bruto); } catch {}
+    avisar('Parte dos dados salvos não pôde ser lida. Uma cópia foi preservada no navegador; restaure seu último backup.');
+    return Array.isArray(e) ? e : [];
+  }
+}
+let pedidos = carregar(), filtro = 'todos', editando = null;
+
+function salvar() {
+  try { localStorage.setItem(CHAVE, JSON.stringify(pedidos)); return true; }
+  catch { avisar('ATENÇÃO: não foi possível salvar no navegador. Exporte um backup agora para não perder os pedidos.'); return false; }
+}
