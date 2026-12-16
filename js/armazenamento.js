@@ -7,8 +7,23 @@ function validar(p) {
   if (!txt(p.nome).trim() || !/^\d{4}-\d{2}-\d{2}$/.test(p.data) || !/^\d{2}:\d{2}$/.test(p.hora)) return null;
   const n = v => Number.isFinite(v) && v >= 0 ? Math.round(v) : 0;
   if (isNaN(new Date(`${p.data}T${p.hora}`))) return null;
+  let itens;
+  if (Array.isArray(p.itens)) {
+    itens = p.itens.map(item => ({
+      descricao: txt(item && item.descricao).trim(),
+      quantidade: Math.max(1, Math.round(n(item && item.quantidade))),
+      valorUnitario: n(item && item.valorUnitario)
+    })).filter(item => item.descricao);
+  } else if (txt(p.itens).trim()) {
+    itens = [{ descricao: txt(p.itens).trim(), quantidade: 1, valorUnitario: n(p.total) }];
+  } else {
+    itens = [];
+  }
+  const total = itens.length
+    ? itens.reduce((soma, item) => soma + item.quantidade * item.valorUnitario, 0)
+    : n(p.total);
   return { id: txt(p.id) || novoId(), nome: txt(p.nome), telefone: txt(p.telefone), data: p.data, hora: p.hora,
-    itens: txt(p.itens), obs: txt(p.obs), total: n(p.total), sinal: n(p.sinal),
+    itens, obs: txt(p.obs), total, sinal: n(p.sinal),
     forma: p.forma === 'entrega' ? 'entrega' : 'retirada', endereco: txt(p.endereco),
     status: Object.hasOwn(STATUS, p.status) ? p.status : 'orcamento', atualizado: n(p.atualizado) };
 }

@@ -38,17 +38,15 @@ function cartao(p) {
   const tarde = atrasado(p), entrega = p.forma === 'entrega';
   return `<li class="pedido${tarde ? ' atraso' : ''}" data-id="${esc(p.id)}"><details${abertos.has(p.id) ? ' open' : ''}>
     <summary>
-      <span class="hora">${p.hora}${tarde ? `<small>${dataBR(p.data).slice(0, 5)}</small>` : ''}</span>
       <span class="corpo">
-        <span class="linha"><span class="nome">${esc(p.nome)}</span><span class="selo ${STATUS[p.status][1]}">${STATUS[p.status][0]}</span></span>
-        <span class="itens">${esc(p.itens)}</span>
+        <span class="linha"><span class="nome">${esc(p.nome)} - ${esc(p.telefone)}</span><span class="selo ${STATUS[p.status][1]}">${STATUS[p.status][0]}</span></span>
+        <span class="itens">${esc(textoItens(p.itens))}</span>
         ${p.obs ? `<span class="obs"><b>Obs:</b> ${esc(p.obs)}</span>` : ''}
         <span class="linha pe"><span class="forma"><i data-lucide="${entrega ? 'truck' : 'store'}"></i>${entrega ? 'Entrega' : 'Retirada'}</span>${resto(p) ? `<b>falta ${brl(resto(p))}</b>` : '<b class="pago">pago ✓</b>'}</span>
       </span>
     </summary>
     <div class="detalhes">
       <dl class="contato">
-        <div><dt>Telefone</dt><dd>${esc(p.telefone)}</dd></div>
         ${entrega ? `<div><dt>Endereço</dt><dd>${esc(p.endereco)}</dd></div>` : ''}
       </dl>
       <dl class="valores">
@@ -66,28 +64,27 @@ function cartao(p) {
   </details></li>`;
 }
 function tituloDia(iso) {
-  const d = new Date(iso + 'T12:00'), n = new Date(); const h = isoDia(n); n.setDate(n.getDate() + 1);
-  const semana = d.toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '');
-  if (iso === h) return `Hoje, ${semana} ${d.getDate()}`;
-  if (iso === isoDia(n)) return `Amanhã, ${semana} ${d.getDate()}`;
-  const ano = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
-  const t = `${semana}, ${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...ano })}`;
+  const d = new Date(iso + 'T12:00');
+  const semana = d.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const data = d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const t = `${semana}, ${data}`;
   return t[0].toUpperCase() + t.slice(1);
 }
 function agenda(vis) {
   const grupos = new Map();
   for (const p of vis) {
-    const t = atrasado(p) ? 'Atrasados' : (aberto(p) ? tituloDia(p.data) : 'Entregues: ' + tituloDia(p.data).toLowerCase());
+    const entrega = `${tituloDia(p.data)} - ${p.hora}h`;
+    const t = atrasado(p) ? `Atrasados, ${entrega}` : (aberto(p) ? entrega : 'Entregues: ' + entrega);
     if (!grupos.has(t)) grupos.set(t, []);
     grupos.get(t).push(p);
   }
-  return [...grupos].map(([t, l]) => `<section class="dia${t === 'Atrasados' ? ' atraso' : ''}"><h2>${t}<small>${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}</small></h2><ul>${l.map(cartao).join('')}</ul></section>`).join('');
+  return [...grupos].map(([t, l]) => `<section class="dia${t.startsWith('Atrasados, ') ? ' atraso' : ''}"><h2>${t}<small>${l.length} ${l.length === 1 ? 'pedido' : 'pedidos'}</small></h2><ul>${l.map(cartao).join('')}</ul></section>`).join('');
 }
 const opcoesStatus = s => Object.entries(STATUS).map(([k, [r]]) => `<option value="${k}"${k === s ? ' selected' : ''}>${r}</option>`).join('');
 
 function render() {
   const h = hoje();
-  $('hojeTexto').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hojeTexto').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   $('rHoje').textContent = pedidos.filter(p => p.data === h && aberto(p)).length;
   $('rAbertos').textContent = pedidos.filter(aberto).length;
   $('rReceber').textContent = brl(pedidos.filter(p => p.status !== 'orcamento').reduce((s, p) => s + resto(p), 0));

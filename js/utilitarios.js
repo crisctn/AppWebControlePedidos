@@ -23,6 +23,10 @@ const resto = p => Math.max(p.total - p.sinal, 0);
 const aberto = p => p.status !== 'entregue';
 const atrasado = p => aberto(p) && momento(p) < new Date();
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const textoItens = itens => (Array.isArray(itens) ? itens : [{ descricao: String(itens || ''), quantidade: 1, valorUnitario: 0 }])
+  .filter(item => item.descricao)
+  .map(item => `${item.quantidade}x ${item.descricao} - ${brl(item.quantidade * item.valorUnitario)}`)
+  .join('\n');
 
 // Normaliza um registro vindo do armazenamento ou de um backup; null se inutilizável.
 function avisar(msg) { $('aviso').textContent = msg; $('aviso').classList.remove('hidden'); }

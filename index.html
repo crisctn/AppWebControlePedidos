@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4A1535">
+<meta name="theme-color" content="#98006F">
 <title>Pedidos da Confeitaria</title>
 <link rel="stylesheet" href="css/tailwind.css">
 <link rel="stylesheet" href="css/fontes.css">
@@ -75,11 +75,20 @@
         <label class="bloco min-w-0">Data da entrega *<input name="data" type="date" class="campo" required></label>
         <label class="bloco min-w-0">Hora *<input name="hora" type="time" class="campo" required></label>
       </div>
-      <label class="bloco">Itens do pedido *<textarea name="itens" rows="3" class="campo" required placeholder="Ex: Bolo 2kg Ninho com Morango + 50 brigadeiros"></textarea></label>
+      <fieldset class="bloco">
+        <legend class="mb-2 font-semibold">Itens do pedido *</legend>
+        <div class="cabecalho-itens" aria-hidden="true">
+          <span>Descrição do pedido</span>
+          <span>Quantidade</span>
+          <span>Valor unitário</span>
+          <span></span>
+        </div>
+        <div id="linhasItens" class="espaco-itens"></div>
+      </fieldset>
       <label class="bloco">Observações<textarea name="obs" rows="2" class="campo" placeholder="Ex: topo de bolo, alergias"></textarea></label>
       <div class="grid grid-cols-2 gap-3">
-        <label class="bloco min-w-0">Valor total (R$) *<input name="total" inputmode="decimal" class="campo" required placeholder="0,00"></label>
-        <label class="bloco min-w-0">Sinal pago (R$)<input name="sinal" inputmode="decimal" class="campo" placeholder="0,00"></label>
+        <label class="bloco min-w-0">Valor total (R$)<input name="total" class="campo" readonly tabindex="-1"></label>
+        <label class="bloco min-w-0">Sinal (R$)<input name="sinal" inputmode="decimal" class="campo" placeholder="0,00"></label>
       </div>
       <div class="rounded-xl bg-areia p-3 flex justify-between items-center gap-2"><span class="font-semibold">Restante a pagar</span><output id="restante" class="text-xl font-bold text-terra">R$ 0,00</output></div>
       <fieldset>

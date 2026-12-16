@@ -23,7 +23,7 @@ function linkWa(p) {
     producao: 'Seu pedido já está em produção', pronto: 'Seu pedido está pronto', entregue: 'Seu pedido consta como entregue'
   }[p.status];
   const l = [`Olá, ${p.nome.trim().split(/\s+/)[0]}! Tudo bem?`, `${intro}:`, '',
-  `*Itens:* ${p.itens}`];
+  `*Itens:*`, ...textoItens(p.itens).split('\n').map(item => `- ${item}`)];
   if (p.obs) l.push(`*Observações:* ${p.obs}`);
   l.push(`*${p.forma === 'entrega' ? 'Entrega' : 'Retirada'}:* ${dataBR(p.data)} às ${p.hora}`);
   if (p.forma === 'entrega') l.push(`*Endereço:* ${p.endereco}`);
