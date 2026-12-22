@@ -1,1 +1,70 @@
-Pequeno controle de pedidos para uma confeitaria artesanal.
+# Pedidos da Confeitaria
+
+Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navegador do celular ou do computador, sem servidor nem cadastro.
+
+## Como usar
+
+1. Baixe o projeto completo, mantendo a estrutura de pastas.
+2. Abra o arquivo `index.html` no navegador, fora do modo anônimo.
+
+## Funcionalidades
+
+### Painel inicial
+
+- Resumo com os cartões **Para hoje**, **Em aberto** e **A receber**.
+- "A receber" não soma orçamentos, que aparecem à parte.
+- Alerta vermelho com a quantidade de pedidos atrasados.
+
+### Novo pedido
+
+- São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item com descrição.
+- Cada item tem quantidade e valor unitário. O total e o restante são calculados automaticamente.
+- O sinal não pode ser maior que o total.
+- Ao informar o sinal, é possível registrar a data do pagamento, que aparece no pedido e na mensagem do WhatsApp.
+- Na forma **Entrega**, o endereço é obrigatório.
+
+### Agenda
+
+- Pedidos agrupados por data e hora, com os abertos primeiro e os entregues no fim.
+- Filtros: Todos, Hoje, Amanhã, Em aberto e Entregues.
+- Busca por nome do cliente, ignorando acentos.
+
+### Ações em cada pedido
+
+Toque no pedido para abrir as opções:
+
+- **Status:** Orçamento, Confirmado, Em Produção, Pronto e Entregue.
+- **WhatsApp:** abre uma mensagem pronta com itens, data, valores e um texto conforme o status. O envio é manual e precisa de internet.
+- **Quitar:** registra o recebimento do restante (não aparece em orçamentos).
+- **Editar:** altera o pedido. A exclusão fica dentro da edição.
+
+## Dados e backup
+
+Os pedidos ficam salvos no `localStorage`, **somente naquele navegador e naquele aparelho**. Não há sincronização entre aparelhos, e limpar os dados do navegador apaga os pedidos.
+
+- **Exportar Backup:** gera um arquivo `.json`, que também serve para levar os pedidos a outro aparelho.
+- **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo.
+
+Exporte backups com frequência.
+
+## Estrutura do projeto
+
+| Caminho | Função |
+|---|---|
+| `index.html` | Estrutura da tela |
+| `js/armazenamento.js` | Validação e gravação dos pedidos |
+| `js/interface.js` | Agenda, resumo e avisos |
+| `js/formulario.js` | Cadastro e edição |
+| `js/telefone.js` | Máscara de telefone e mensagem do WhatsApp |
+| `js/backup.js` | Exportar e restaurar backup |
+| `js/eventos.js`, `js/app.js` | Cliques, filtros e inicialização |
+| `js/config.js`, `js/utilitarios.js`, `js/icones.js` | Status, datas, valores e ícones |
+| `css/`, `fonts/` | Visual e fontes locais, para funcionar offline |
+
+## Tecnologias
+
+HTML, Tailwind CSS e JavaScript puro, com scripts clássicos para que o app abra com duplo clique.
+
+## Evolução prevista
+
+Manter o banco de dados separado do navegador, como em SQLite.
