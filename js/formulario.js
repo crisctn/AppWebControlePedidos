@@ -9,6 +9,7 @@ function atualizarForm() {
   F('total').value = valorCampo(t);
   const s = centavos(F('sinal').value);
   $('restante').textContent = isNaN(t) || isNaN(s) ? 'Valor inválido' : s > t ? 'Sinal maior que o total' : brl(t - s);
+  $('blocoDataSinal').classList.toggle('hidden', !(s > 0));
   $('blocoEndereco').classList.toggle('hidden', F('forma').value !== 'entrega');
 }
 
@@ -80,6 +81,7 @@ function abrirForm(p) {
     itens.forEach(criarLinhaItem);
     F('telefone').value = mascaraTel(p.telefone);
     F('sinal').value = valorCampo(p.sinal);
+    F('dataSinal').value = p.dataSinal || '';
   } else {
     criarLinhaItem();
     F('data').value = hoje();
@@ -122,7 +124,7 @@ function salvarPedido() {
   if (F('forma').value === 'entrega' && !v('endereco')) return falha('Informe o endereço de entrega.', 'endereco');
   const p = validar({
     id: editando || novoId(), nome: v('nome'), telefone: v('telefone'), data: v('data'), hora: v('hora').slice(0, 5),
-    itens, obs: v('obs'), total, sinal, forma: F('forma').value, endereco: v('endereco'), status: v('status'), atualizado: Date.now()
+    itens, obs: v('obs'), total, sinal, dataSinal: v('dataSinal'), forma: F('forma').value, endereco: v('endereco'), status: v('status'), atualizado: Date.now()
   });
   if (!p) return falha('Confira a data e a hora.', 'data');
   const i = pedidos.findIndex(x => x.id === p.id);
