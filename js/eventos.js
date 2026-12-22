@@ -2,23 +2,41 @@
 'use strict';
 
 $('lista').addEventListener('toggle', e => {
-  const li = e.target.closest('li'); if (li) abertos[e.target.open ? 'add' : 'delete'](li.dataset.id);
+  const li = e.target.closest('li.pedido'); if (li) abertos[e.target.open ? 'add' : 'delete'](li.dataset.id);
 }, true);
 
+// Aplica uma mudança no pedido e oferece desfazer.
+function alterar(p, mudanca, msg) {
+  const antes = Object.fromEntries(Object.keys(mudanca).map(k => [k, p[k]]));
+  Object.assign(p, mudanca, { atualizado: Date.now() });
+  const ok = salvar(); render();
+  if (ok) toast(msg, () => {
+    const atual = pedidos.find(x => x.id === p.id); // a lista pode ter sido recarregada
+    if (!atual) return;
+    Object.assign(atual, antes, { atualizado: Date.now() });
+    salvar(); render();
+  });
+}
+const mudarStatus = (p, status) => alterar(p, { status }, `${p.nome}: ${STATUS[status][0]}`);
+const doElemento = el => pedidos.find(x => x.id === el.closest('li.pedido').dataset.id);
+
 $('lista').addEventListener('change', e => {
-  if (e.target.dataset.acao !== 'status') return;
-  const p = pedidos.find(x => x.id === e.target.closest('li').dataset.id);
-  p.status = e.target.value; p.atualizado = Date.now();
-  const ok = salvar(); render(); if (ok) toast(`${p.nome}: ${STATUS[p.status][0]}`);
+  if (e.target.dataset.acao === 'status') mudarStatus(doElemento(e.target), e.target.value);
 });
 
 $('lista').addEventListener('click', async e => {
   const b = e.target.closest('button[data-acao]'); if (!b) return;
-  const id = b.closest('li').dataset.id, p = pedidos.find(x => x.id === id);
+  const p = doElemento(b);
   if (b.dataset.acao === 'editar') return abrirForm(p);
+  if (b.dataset.acao === 'avancar') return mudarStatus(p, PROXIMO[p.status][0]);
   if (!await perguntar(`Confirmar o recebimento de ${brl(resto(p))} de ${p.nome}?`, [['Sim, recebi', true, 'bg-terra text-white']])) return;
-  p.sinal = p.total; p.atualizado = Date.now(); salvar(); render();
+  alterar(p, { sinal: p.total }, `${p.nome}: pedido quitado`);
 });
+
+$('rAtrasados').onclick = () => {
+  filtro = 'todos'; $('busca').value = ''; render();
+  document.querySelector('.dia.atraso')?.scrollIntoView({ block: 'center' });
+};
 
 $('abas').onclick = e => { const b = e.target.closest('.aba'); if (b) { filtro = b.dataset.f; render(); } };
 document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { filtro = b.dataset.ir; $('busca').value = ''; render(); });

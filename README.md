@@ -13,10 +13,11 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 
 - Resumo com os cartões **Para hoje**, **Em aberto** e **A receber**.
 - "A receber" não soma orçamentos, que aparecem à parte.
-- Alerta vermelho com a quantidade de pedidos atrasados.
+- Alerta vermelho com a quantidade de pedidos atrasados; toque nele para ir até eles.
 
 ### Novo pedido
 
+- Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
 - São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item com descrição.
 - Cada item tem quantidade e valor unitário. O total e o restante são calculados automaticamente.
 - O sinal não pode ser maior que o total.
@@ -25,14 +26,16 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 
 ### Agenda
 
-- Pedidos agrupados por data e hora, com os abertos primeiro e os entregues no fim.
+- Pedidos atrasados no topo, depois agrupados por dia, com o horário em destaque; os entregues ficam no fim.
 - Filtros: Todos, Hoje, Amanhã, Em aberto e Entregues.
-- Busca por nome do cliente, ignorando acentos.
+- Busca por nome (ignorando acentos) ou telefone.
 
 ### Ações em cada pedido
 
 Toque no pedido para abrir as opções:
 
+- **Próxima etapa:** um botão avança o pedido (confirmar, produzir, pronto, entregue).
+- **Desfazer:** disponível por alguns segundos após mudar o status, quitar ou excluir.
 - **Status:** Orçamento, Confirmado, Em Produção, Pronto e Entregue.
 - **WhatsApp:** abre uma mensagem pronta com itens, data, valores e um texto conforme o status. O envio é manual e precisa de internet.
 - **Quitar:** registra o recebimento do restante (não aparece em orçamentos).

@@ -5,10 +5,16 @@ const form = $('form'), modal = $('modal');
 const F = n => form.elements.namedItem(n);
 
 function atualizarForm() {
+  const linhas = [...$('linhasItens').children];
+  for (const linha of linhas) {
+    const q = Number(linha.querySelector('.item-quantidade').value), v = centavos(linha.querySelector('.item-valor').value);
+    linha.querySelector('.subtotal').textContent = q > 0 && v >= 0 ? brl(q * v) : '–';
+    linha.querySelector('.btn-item-remover').disabled = linhas.length === 1;
+  }
   const t = calcularTotalItens();
-  F('total').value = valorCampo(t);
+  $('totalTexto').textContent = brl(t);
   const s = centavos(F('sinal').value);
-  $('restante').textContent = isNaN(t) || isNaN(s) ? 'Valor inválido' : s > t ? 'Sinal maior que o total' : brl(t - s);
+  $('restante').textContent = isNaN(s) ? 'Valor inválido' : s > t ? 'Sinal maior que o total' : brl(t - s);
   $('blocoDataSinal').classList.toggle('hidden', !(s > 0));
   $('blocoEndereco').classList.toggle('hidden', F('forma').value !== 'entrega');
 }
@@ -17,30 +23,15 @@ function criarLinhaItem(item = {}) {
   const linha = document.createElement('div');
   linha.className = 'linha-item';
   linha.innerHTML = `
-    <input name="item-descricao" class="campo item-descricao" aria-label="Descrição do pedido" placeholder="Ex: Bolo 2kg Ninho" autocomplete="off">
-    <input name="item-quantidade" class="campo item-quantidade" type="number" min="1" step="1" inputmode="numeric" aria-label="Quantidade" placeholder="1">
-    <input name="item-valor" class="campo item-valor" inputmode="decimal" aria-label="Valor unitário" placeholder="0,00">
-    <button type="button" class="btn-item-adicionar" aria-label="Adicionar item"><i data-lucide="plus"></i></button>
-    <button type="button" class="btn-item-remover" aria-label="Remover item"><i data-lucide="trash-2"></i></button>`;
+    <input name="item-descricao" class="campo item-descricao" aria-label="Descrição do item" placeholder="Ex: Bolo 2kg Ninho" autocomplete="off">
+    <label>Quantidade<input name="item-quantidade" class="campo item-quantidade" type="number" min="1" step="1" inputmode="numeric"></label>
+    <label>Valor unitário<input name="item-valor" class="campo item-valor" inputmode="decimal" placeholder="0,00"></label>
+    <button type="button" class="btn-item-remover" aria-label="Remover item"><i data-lucide="trash-2"></i></button>
+    <p>Subtotal <output class="subtotal">–</output></p>`;
   linha.querySelector('.item-descricao').value = item.descricao || '';
   linha.querySelector('.item-quantidade').value = item.quantidade || 1;
   linha.querySelector('.item-valor').value = item.valorUnitario ? valorCampo(item.valorUnitario) : '';
-  linha.querySelector('.btn-item-remover').onclick = () => {
-    if ($('linhasItens').children.length > 1) linha.remove();
-    else {
-      linha.querySelector('.item-descricao').value = '';
-      linha.querySelector('.item-quantidade').value = '';
-      linha.querySelector('.item-valor').value = '';
-      F('total').value = '';
-      F('sinal').value = '';
-    }
-    atualizarForm();
-  };
-  linha.querySelector('.btn-item-adicionar').onclick = () => {
-    criarLinhaItem();
-    atualizarForm();
-    $('linhasItens').lastElementChild.querySelector('.item-descricao').focus();
-  };
+  linha.querySelector('.btn-item-remover').onclick = () => { linha.remove(); atualizarForm(); };
   $('linhasItens').append(linha);
   icones(linha);
 }
@@ -74,6 +65,7 @@ function abrirForm(p) {
   editando = p ? p.id : null;
   form.reset();
   $('linhasItens').replaceChildren();
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
   F('status').innerHTML = opcoesStatus(p ? p.status : 'orcamento');
   if (p) {
     for (const k of ['nome', 'telefone', 'data', 'hora', 'obs', 'endereco', 'forma']) F(k).value = p[k];
@@ -99,26 +91,53 @@ async function fecharForm() {
   modal.close();
 }
 
-form.addEventListener('input', atualizarForm);
+form.addEventListener('input', e => {
+  e.target.removeAttribute('aria-invalid');
+  $('erro').classList.add('hidden');
+  atualizarForm();
+});
+
+$('btnAddItem').onclick = () => {
+  criarLinhaItem();
+  atualizarForm();
+  $('linhasItens').lastElementChild.querySelector('.item-descricao').focus();
+};
+form.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => {
+  F('data').value = b.dataset.dia === '1' ? amanha() : hoje();
+  F('data').removeAttribute('aria-invalid');
+});
+const preencherSinal = fracao => {
+  F('sinal').value = valorCampo(Math.round(calcularTotalItens() * fracao));
+  F('sinal').removeAttribute('aria-invalid');
+  $('erro').classList.add('hidden');
+  atualizarForm();
+};
+$('btnMetade').onclick = () => preencherSinal(.5);
+$('btnTudo').onclick = () => preencherSinal(1);
 // Não usa o envio nativo do formulário: pré-visualizações protegidas o bloqueiam.
 function salvarPedido() {
   const v = n => F(n).value.trim();
   const itens = itensDoFormulario();
   const total = calcularTotalItens(), sinal = centavos(v('sinal'));
-  const falha = (msg, campo) => {
+  const linhas = [...$('linhasItens').children];
+  form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  const falha = (msg, alvo) => {
     $('erro').textContent = msg;
     $('erro').classList.remove('hidden');
-    const alvo = campo === 'none' ? $('linhasItens').querySelector('.linha-item input') : F(campo);
-    if (alvo) alvo.focus();
+    const el = typeof alvo === 'string' ? F(alvo) : alvo;
+    if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
   };
   if (!v('nome')) return falha('Informe o nome do cliente.', 'nome');
   const num = numeroWa(v('telefone'));
   if (num.length < 10 || num.length > 15) return falha('Informe o telefone com DDD.', 'telefone');
   if (!v('data')) return falha('Informe a data da entrega.', 'data');
   if (!v('hora')) return falha('Informe a hora da entrega.', 'hora');
-  if (!itens.length || itens.some(item => !item.descricao)) return falha('Descreva todos os itens do pedido.', 'none');
-  if (itens.some(item => !Number.isInteger(item.quantidade) || item.quantidade < 1)) return falha('Informe uma quantidade válida.', 'none');
-  if (itens.some(item => isNaN(item.valorUnitario) || item.valorUnitario < 0)) return falha('Informe o valor unitário de cada item.', 'none');
+  for (const [i, item] of itens.entries()) {
+    const campo = c => linhas[i].querySelector(c);
+    if (!item.descricao) return falha(`Descreva o item ${i + 1}.`, campo('.item-descricao'));
+    if (!Number.isInteger(item.quantidade) || item.quantidade < 1) return falha(`Informe a quantidade do item ${i + 1}.`, campo('.item-quantidade'));
+    if (isNaN(item.valorUnitario)) return falha(`Confira o valor do item ${i + 1}. Ex: 50,00`, campo('.item-valor'));
+  }
   if (isNaN(sinal)) return falha('Sinal inválido. Ex: 50,00', 'sinal');
   if (sinal > total) return falha('O sinal não pode ser maior que o total.', 'sinal');
   if (F('forma').value === 'entrega' && !v('endereco')) return falha('Informe o endereço de entrega.', 'endereco');
@@ -140,7 +159,13 @@ form.addEventListener('keydown', e => {
 
 $('btnExcluir').onclick = async () => {
   if (!await perguntar('Excluir este pedido definitivamente?', [['Excluir pedido', true, 'bg-red-700 text-white']])) return;
-  pedidos = pedidos.filter(p => p.id !== editando); salvar(); modal.close(); render();
+  const excluido = pedidos.find(p => p.id === editando);
+  pedidos = pedidos.filter(p => p.id !== editando);
+  const ok = salvar(); modal.close(); render();
+  if (ok && excluido) toast('Pedido excluído', () => {
+    if (!pedidos.some(p => p.id === excluido.id)) pedidos.push(excluido);
+    salvar(); render();
+  });
 };
 
 $('btnFechar').onclick = fecharForm;
