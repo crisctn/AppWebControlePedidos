@@ -52,6 +52,7 @@ function cartao(p) {
       <dl class="valores">
         <div><dt>Total</dt><dd>${brl(p.total)}</dd></div>
         <div><dt>Sinal</dt><dd>${brl(p.sinal)}</dd></div>
+        ${p.dataSinal ? `<div><dt>Sinal pago em</dt><dd>${dataBR(p.dataSinal)}</dd></div>` : ''}
         <div><dt>Restante</dt><dd class="${resto(p) ? 'deve' : 'pago'}">${brl(resto(p))}</dd></div>
         <div class="st"><dt>Status</dt><dd><select data-acao="status" class="campo" aria-label="Status do pedido">${opcoesStatus(p.status)}</select></dd></div>
       </dl>

@@ -24,6 +24,7 @@ function validar(p) {
     : n(p.total);
   return { id: txt(p.id) || novoId(), nome: txt(p.nome), telefone: txt(p.telefone), data: p.data, hora: p.hora,
     itens, obs: txt(p.obs), total, sinal: n(p.sinal),
+    dataSinal: n(p.sinal) && /^\d{4}-\d{2}-\d{2}$/.test(p.dataSinal) ? p.dataSinal : '',
     forma: p.forma === 'entrega' ? 'entrega' : 'retirada', endereco: txt(p.endereco),
     status: Object.hasOwn(STATUS, p.status) ? p.status : 'orcamento', atualizado: n(p.atualizado) };
 }
