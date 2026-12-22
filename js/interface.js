@@ -55,7 +55,7 @@ function cartao(p) {
         <span class="nome">${esc(p.nome)}</span>
         <span class="itens">${esc(p.itens.map(i => `${i.quantidade}x ${i.descricao}`).join('\n'))}</span>
         ${p.obs ? `<span class="obs">${esc(p.obs)}</span>` : ''}
-        <span class="pe"><span class="selo ${STATUS[p.status][1]}">${STATUS[p.status][0]}</span><span class="forma"><i data-lucide="${entrega ? 'truck' : 'store'}"></i>${entrega ? 'Entrega' : 'Retirada'}</span>${falta ? `<b>falta ${brl(falta)}</b>` : '<b class="pago">pago ✓</b>'}</span>
+        <span class="pe"><span class="selo ${STATUS[p.status][1]}">${STATUS[p.status][0]}</span><span class="forma"><i data-lucide="${entrega ? 'truck' : 'store'}"></i>${entrega ? 'Entrega' : 'Retirada'}</span>${falta ? `<b>falta ${brl(falta)}</b>` : p.total ? '<b class="pago">pago ✓</b>' : '<b>sem valor</b>'}</span>
       </span>
     </summary>
     <div class="detalhes">
@@ -67,7 +67,7 @@ function cartao(p) {
       <dl class="valores">
         <div><dt>Total</dt><dd>${brl(p.total)}</dd></div>
         <div><dt>Sinal</dt><dd>${brl(p.sinal)}</dd>${p.dataSinal ? `<dd class="quando">pago em ${dataBR(p.dataSinal)}</dd>` : ''}</div>
-        <div><dt>Restante</dt><dd class="${falta ? 'deve' : 'pago'}">${brl(falta)}</dd></div>
+        <div><dt>Restante</dt><dd class="${falta ? 'deve' : 'pago'}">${brl(falta)}</dd>${p.recebido ? `<dd class="quando">${brl(p.recebido)} pago${p.dataRecebido ? ` em ${dataBR(p.dataRecebido)}` : ''}</dd>` : ''}</div>
       </dl>
       <div class="situacao">
         <label>Status<select data-acao="status" class="campo">${opcoesStatus(p.status)}</select></label>
@@ -77,6 +77,7 @@ function cartao(p) {
         <a class="btn zap" href="${esc(linkWa(p))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp</a>
         <button type="button" data-acao="editar" class="btn"><i data-lucide="pencil"></i>Editar</button>
         ${falta && p.status !== 'orcamento' ? '<button type="button" data-acao="quitar" class="btn"><i data-lucide="wallet"></i>Quitar</button>' : ''}
+        ${p.recebido ? '<button type="button" data-acao="desquitar" class="btn">Desfazer quitação</button>' : ''}
       </div>
     </div>
   </details></li>`;

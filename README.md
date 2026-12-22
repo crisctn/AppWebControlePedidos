@@ -20,6 +20,7 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
 - São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item com descrição.
 - Cada item tem quantidade e valor unitário. O total e o restante são calculados automaticamente.
+- O valor unitário é obrigatório. Para um item de cortesia, digite 0.
 - O sinal não pode ser maior que o total.
 - Ao informar o sinal, é possível registrar a data do pagamento, que aparece no pedido e na mensagem do WhatsApp.
 - Na forma **Entrega**, o endereço é obrigatório.
@@ -38,7 +39,7 @@ Toque no pedido para abrir as opções:
 - **Desfazer:** disponível por alguns segundos após mudar o status, quitar ou excluir.
 - **Status:** Orçamento, Confirmado, Em Produção, Pronto e Entregue.
 - **WhatsApp:** abre uma mensagem pronta com itens, data, valores e um texto conforme o status. O envio é manual e precisa de internet.
-- **Quitar:** registra o recebimento do restante (não aparece em orçamentos).
+- **Quitar:** registra o recebimento do restante e a data, sem alterar o sinal (não aparece em orçamentos). **Desfazer quitação** reverte o registro a qualquer momento.
 - **Editar:** altera o pedido. A exclusão fica dentro da edição.
 
 ## Dados e backup
@@ -46,7 +47,7 @@ Toque no pedido para abrir as opções:
 Os pedidos ficam salvos no `localStorage`, **somente naquele navegador e naquele aparelho**. Não há sincronização entre aparelhos, e limpar os dados do navegador apaga os pedidos.
 
 - **Exportar Backup:** gera um arquivo `.json`, que também serve para levar os pedidos a outro aparelho.
-- **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo.
+- **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo. Ao juntar, pedidos excluídos neste aparelho não voltam; para recuperá-los, use substituir.
 
 Exporte backups com frequência.
 

@@ -1,7 +1,8 @@
 /* Constantes e tabela de status */
 'use strict';
 
-const CHAVE = 'confeitaria.pedidos.v1', CHAVE_BKP = 'confeitaria.ultimoBackup';
+const CHAVE = 'confeitaria.pedidos.v1', CHAVE_BKP = 'confeitaria.ultimoBackup',
+  CHAVE_EXCLUIDOS = 'confeitaria.excluidos.v1';
 const STATUS = {
   orcamento: ['Orçamento', 'st-orcamento'],
   confirmado: ['Confirmado', 'st-confirmado'],

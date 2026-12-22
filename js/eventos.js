@@ -29,8 +29,9 @@ $('lista').addEventListener('click', async e => {
   const p = doElemento(b);
   if (b.dataset.acao === 'editar') return abrirForm(p);
   if (b.dataset.acao === 'avancar') return mudarStatus(p, PROXIMO[p.status][0]);
+  if (b.dataset.acao === 'desquitar') return alterar(p, { recebido: 0, dataRecebido: '' }, `${p.nome}: quitação desfeita`);
   if (!await perguntar(`Confirmar o recebimento de ${brl(resto(p))} de ${p.nome}?`, [['Sim, recebi', true, 'bg-terra text-white']])) return;
-  alterar(p, { sinal: p.total }, `${p.nome}: pedido quitado`);
+  alterar(p, { recebido: p.recebido + resto(p), dataRecebido: hoje() }, `${p.nome}: pedido quitado`);
 });
 
 $('rAtrasados').onclick = () => {
