@@ -18,6 +18,7 @@
       <h1 class="text-xl font-bold leading-tight">Pedidos da Confeitaria</h1>
       <p id="hojeTexto" class="text-sm text-rose-100"></p>
     </div>
+    <button type="button" id="btnSinc" class="hidden" aria-live="polite"></button>
     <button id="btnNovoTopo" class="hidden sm:flex btn bg-white text-terra"><i data-lucide="plus"></i>Novo pedido</button>
   </div>
 </header>
@@ -51,10 +52,11 @@
   <div id="vazio" class="agenda vazio hidden"></div>
 
   <section class="mt-10 border-t border-borda pt-4 text-center">
-    <p class="text-sm text-suave mb-2">Os pedidos ficam salvos só neste navegador. <span id="ultimoBackup"></span></p>
+    <p class="text-sm text-suave mb-2"><span id="ondeSalva">Os pedidos ficam salvos só neste navegador.</span> <span id="ultimoBackup"></span></p>
     <div class="flex flex-wrap justify-center gap-2">
       <button id="btnExportar" class="btn btn-leve"><i data-lucide="download"></i>Exportar Backup</button>
       <button id="btnRestaurar" class="btn btn-leve"><i data-lucide="upload"></i>Restaurar Backup</button>
+      <button type="button" id="btnSair" class="btn btn-leve hidden">Sair deste aparelho</button>
       <input id="arquivo" type="file" accept=".json,application/json" class="hidden">
     </div>
   </section>
@@ -116,6 +118,17 @@
   <div id="perguntaBotoes" class="grid gap-2"></div>
 </dialog>
 
+<dialog id="entrar" class="caixa">
+  <form id="formEntrar" class="grid gap-3">
+    <h2 class="text-lg font-bold">Entrar</h2>
+    <p>Use a senha da confeitaria para ver e sincronizar os pedidos neste aparelho.</p>
+    <label class="bloco">Senha<input id="senha" type="password" class="campo" required autocomplete="current-password"></label>
+    <p id="erroEntrar" role="alert" class="hidden font-semibold text-red-700"></p>
+    <button id="btnEntrar" class="btn bg-terra text-white">Entrar</button>
+    <button type="button" id="btnFecharEntrar" class="btn btn-leve">Agora não</button>
+  </form>
+</dialog>
+
 <div id="toast" role="status" class="hidden fixed z-30 left-4 right-4 bottom-24 sm:bottom-6 mx-auto max-w-md"><span id="toastTexto"></span><button type="button" id="toastAcao" class="hidden">Desfazer</button></div>
 
 <script src="js/icones.js"></script>
@@ -127,6 +140,7 @@
 <script src="js/formulario.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/eventos.js"></script>
+<script src="js/sincronizacao.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Ponto de entrada: sincronização, atualização periódica e primeira renderização */
+/* Ponto de entrada: sincronização entre abas e com o servidor, atualização periódica e primeira renderização */
 'use strict';
 
 window.addEventListener('storage', e => { if (e.key === CHAVE) { pedidos = carregar(); render(); } });
@@ -6,4 +6,5 @@ window.addEventListener('storage', e => { if (e.key === CHAVE) { pedidos = carre
 const renderSeLivre = () => { if (!document.hidden && !document.activeElement?.matches('select') && !document.querySelector('dialog[open]')) render(); };
 setInterval(renderSeLivre, 60000);
 document.addEventListener('visibilitychange', renderSeLivre);
-icones(); render();
+icones(); render(); iniciarSincronizacao();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(console.error);

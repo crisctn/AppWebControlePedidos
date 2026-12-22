@@ -1,0 +1,8 @@
+# Publica no Worker somente os arquivos do app; todo o resto do repositório fica de fora.
+/*
+!/index.html
+!/sw.js
+!/_headers
+!/css
+!/js
+!/fonts

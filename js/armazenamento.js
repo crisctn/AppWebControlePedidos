@@ -62,7 +62,13 @@ function gravarExcluidos(mapa) {
 
 let pedidos = carregar(), filtro = 'todos', editando = null;
 
-function salvar() {
+function gravarPedidos() {
   try { localStorage.setItem(CHAVE, JSON.stringify(pedidos)); return true; }
   catch { avisar('ATENÇÃO: não foi possível salvar no navegador. Exporte um backup agora para não perder os pedidos.'); return false; }
+}
+// Grava uma alteração feita neste aparelho e a encaminha ao servidor, se houver.
+function salvar() {
+  const ok = gravarPedidos();
+  if (ok) agendarSincronizacao();
+  return ok;
 }

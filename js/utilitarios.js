@@ -24,6 +24,8 @@ const resto = p => Math.max(p.total - p.sinal - p.recebido, 0);
 const aberto = p => p.status !== 'entregue';
 const atrasado = p => aberto(p) && momento(p) < new Date();
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Momento de uma alteração, sempre posterior ao da versão alterada, mesmo com o relógio do aparelho atrasado.
+const novaVersao = (anterior = 0) => Math.max(Date.now(), anterior + 1);
 const textoItens = itens => (Array.isArray(itens) ? itens : [{ descricao: String(itens || ''), quantidade: 1, valorUnitario: 0 }])
   .filter(item => item.descricao)
   .map(item => `${item.quantidade}x ${item.descricao} - ${brl(item.quantidade * item.valorUnitario)}`)

@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pedidos-confeitaria",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // O app fica na raiz do repositório; o .assetsignore de lá define o que é publicado.
+  "assets": { "directory": "..", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "confeitaria",
+      // Troque pelo id mostrado por "npx wrangler d1 create confeitaria".
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  // O deploy falha se a senha de acesso ainda não tiver sido definida.
+  "secrets": { "required": ["SENHA_ACESSO"] }
+}

@@ -65,10 +65,11 @@ F('telefone').addEventListener('input', e => {
   if (fim) el.setSelectionRange(el.value.length, el.value.length);
 });
 
-let inicial = '';
+let inicial = '', versaoAberta;
 const retrato = () => JSON.stringify([...new FormData(form)]);
 function abrirForm(p) {
   editando = p ? p.id : null;
+  versaoAberta = p?.atualizado;
   form.reset();
   $('linhasItens').replaceChildren();
   form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
@@ -149,9 +150,13 @@ function salvarPedido() {
   if (isNaN(sinal)) return falha('Sinal inválido. Ex: 50,00', 'sinal');
   if (sinal > total) return falha('O sinal não pode ser maior que o total.', 'sinal');
   if (F('forma').value === 'entrega' && !v('endereco')) return falha('Informe o endereço de entrega.', 'endereco');
+  // Salvar por cima apagaria o que outro aparelho ou aba acabou de registrar.
+  if (editando && pedidos.find(x => x.id === editando)?.atualizado !== versaoAberta)
+    return falha('Este pedido mudou em outro aparelho ou aba. Feche e abra de novo para ver a versão atual.');
   const p = validar({
     id: editando || novoId(), nome: v('nome'), telefone: v('telefone'), data: v('data'), hora: v('hora').slice(0, 5),
-    itens, obs: v('obs'), total, sinal, dataSinal: v('dataSinal'), ...recebidoAtual(), forma: F('forma').value, endereco: v('endereco'), status: v('status'), atualizado: Date.now()
+    itens, obs: v('obs'), total, sinal, dataSinal: v('dataSinal'), ...recebidoAtual(), forma: F('forma').value, endereco: v('endereco'), status: v('status'),
+    atualizado: novaVersao(versaoAberta)
   });
   if (!p) return falha('Confira a data e a hora.', 'data');
   const i = pedidos.findIndex(x => x.id === p.id);
@@ -170,9 +175,11 @@ $('btnExcluir').onclick = async () => {
   const excluido = pedidos.find(p => p.id === editando);
   pedidos = pedidos.filter(p => p.id !== editando);
   const ok = salvar(); modal.close(); render();
-  if (ok && excluido) gravarExcluidos(lerExcluidos().set(excluido.id, Date.now()));
+  if (ok && excluido) gravarExcluidos(lerExcluidos().set(excluido.id, novaVersao(excluido.atualizado)));
   if (ok && excluido) toast('Pedido excluído', () => {
     const excluidos = lerExcluidos();
+    // Mais recente que a exclusão, para o pedido voltar também nos outros aparelhos.
+    excluido.atualizado = novaVersao(excluidos.get(excluido.id));
     excluidos.delete(excluido.id); gravarExcluidos(excluidos);
     if (!pedidos.some(p => p.id === excluido.id)) pedidos.push(excluido);
     salvar(); render();
