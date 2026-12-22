@@ -19,7 +19,8 @@ const amanha = () => { const d = new Date(); d.setDate(d.getDate() + 1); return 
 const momento = p => new Date(`${p.data}T${p.hora}`);
 const dataBR = iso => iso.split('-').reverse().join('/');
 const diaSemana = iso => new Date(iso + 'T12:00').toLocaleDateString('pt-BR', {weekday:'short'}).replace('.', '');
-const resto = p => Math.max(p.total - p.sinal, 0);
+// "recebido" é o que entrou depois do sinal, ao quitar.
+const resto = p => Math.max(p.total - p.sinal - p.recebido, 0);
 const aberto = p => p.status !== 'entregue';
 const atrasado = p => aberto(p) && momento(p) < new Date();
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

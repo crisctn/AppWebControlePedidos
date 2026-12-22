@@ -25,6 +25,8 @@ function validar(p) {
   return { id: txt(p.id) || novoId(), nome: txt(p.nome), telefone: txt(p.telefone), data: p.data, hora: p.hora,
     itens, obs: txt(p.obs), total, sinal: n(p.sinal),
     dataSinal: n(p.sinal) && /^\d{4}-\d{2}-\d{2}$/.test(p.dataSinal) ? p.dataSinal : '',
+    recebido: n(p.recebido),
+    dataRecebido: n(p.recebido) && /^\d{4}-\d{2}-\d{2}$/.test(p.dataRecebido) ? p.dataRecebido : '',
     forma: p.forma === 'entrega' ? 'entrega' : 'retirada', endereco: txt(p.endereco),
     status: Object.hasOwn(STATUS, p.status) ? p.status : 'orcamento', atualizado: n(p.atualizado) };
 }
@@ -47,6 +49,17 @@ function carregar() {
     return Array.isArray(e) ? e : [];
   }
 }
+// Pedidos excluídos neste aparelho ({ id: momento da exclusão }), para não voltarem ao juntar um backup antigo.
+function lerExcluidos() {
+  try {
+    const o = JSON.parse(ler(CHAVE_EXCLUIDOS));
+    return new Map(o && typeof o === 'object' ? Object.entries(o) : []);
+  } catch { return new Map(); }
+}
+function gravarExcluidos(mapa) {
+  try { localStorage.setItem(CHAVE_EXCLUIDOS, JSON.stringify(Object.fromEntries(mapa))); } catch {}
+}
+
 let pedidos = carregar(), filtro = 'todos', editando = null;
 
 function salvar() {

@@ -23,7 +23,16 @@ $('arquivo').onchange = async e => {
     [['Juntar (recomendado)', 'juntar', 'bg-terra text-white'], ['Substituir tudo pelo backup', 'substituir', 'btn-leve !text-red-700']]);
   if (!modo) return;
   const mapa = new Map(modo === 'juntar' ? pedidos.map(p => [p.id, p]) : []);
-  for (const p of novos) if (!mapa.has(p.id) || p.atualizado >= mapa.get(p.id).atualizado) mapa.set(p.id, p);
+  const excluidos = lerExcluidos();
+  let ignorados = 0;
+  for (const p of novos) {
+    if (modo === 'juntar' && !mapa.has(p.id) && excluidos.get(p.id) >= p.atualizado) { ignorados++; continue; }
+    if (!mapa.has(p.id) || p.atualizado >= mapa.get(p.id).atualizado) mapa.set(p.id, p);
+  }
   pedidos = [...mapa.values()];
-  const ok = salvar(); render(); if (ok) toast('Backup restaurado!');
+  const ok = salvar(); render();
+  if (!ok) return;
+  for (const id of mapa.keys()) excluidos.delete(id);
+  gravarExcluidos(excluidos);
+  toast('Backup restaurado!' + (ignorados ? ` Pedidos já excluídos que não voltaram: ${ignorados}.` : ''));
 };

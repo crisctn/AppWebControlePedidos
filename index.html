@@ -25,12 +25,12 @@
 <main class="mx-auto max-w-5xl px-4 pb-32">
   <div id="aviso" role="alert" class="hidden mt-3 rounded-xl border-2 border-red-700 bg-red-50 p-3 font-semibold text-red-800"></div>
 
-  <section class="agenda grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3" aria-label="Resumo">
-    <button data-ir="hoje" class="card p-3 text-left"><span class="rotulo">Para hoje</span><strong id="rHoje" class="block text-2xl">0</strong></button>
-    <button data-ir="abertos" class="card p-3 text-left"><span class="rotulo">Em aberto</span><strong id="rAbertos" class="block text-2xl">0</strong></button>
-    <div class="card p-3 min-w-0 col-span-2 sm:col-span-1"><span class="rotulo">A receber</span><strong id="rReceber" class="block text-2xl text-terra whitespace-nowrap">R$ 0,00</strong><small id="rOrcamentos" class="hidden block text-sm text-suave"></small></div>
+  <section class="agenda resumo-cartoes" aria-label="Resumo">
+    <button type="button" data-ir="hoje" class="resumo-item"><span>Para hoje</span><strong id="rHoje">0</strong></button>
+    <button type="button" data-ir="abertos" class="resumo-item"><span>Em aberto</span><strong id="rAbertos">0</strong></button>
+    <div class="resumo-item receber"><span>A receber</span><strong id="rReceber">R$ 0,00</strong><small id="rOrcamentos" class="hidden"></small></div>
   </section>
-  <p id="rAtrasados" class="agenda hidden mt-2 rounded-xl bg-red-700 text-white font-semibold px-3 py-2"></p>
+  <button type="button" id="rAtrasados" class="agenda atrasos hidden"></button>
 
   <div class="agenda sticky top-0 z-10 bg-creme pt-3 pb-2 space-y-2">
     <nav id="abas" class="grid grid-cols-5 gap-1 rounded-2xl bg-areia p-1">
@@ -41,14 +41,14 @@
       <button class="aba" data-f="entregues">Entregues</button>
     </nav>
     <label class="relative block">
-      <span class="sr-only">Buscar por nome do cliente</span>
+      <span class="sr-only">Buscar por nome ou telefone</span>
       <i data-lucide="search" class="absolute left-3 top-3.5 text-suave pointer-events-none"></i>
-      <input id="busca" type="search" class="campo pl-11" placeholder="Buscar cliente pelo nome" autocomplete="off">
+      <input id="busca" type="search" class="campo pl-11" placeholder="Buscar por nome ou telefone" autocomplete="off">
     </label>
   </div>
 
   <div id="lista" class="agenda"></div>
-  <div id="vazio" class="agenda hidden card p-8 text-center text-suave"></div>
+  <div id="vazio" class="agenda vazio hidden"></div>
 
   <section class="mt-10 border-t border-borda pt-4 text-center">
     <p class="text-sm text-suave mb-2">Os pedidos ficam salvos só neste navegador. <span id="ultimoBackup"></span></p>
@@ -71,27 +71,26 @@
     <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
       <label class="bloco">Nome do cliente *<input name="nome" class="campo" required autocomplete="off"></label>
       <label class="bloco">Telefone (WhatsApp) *<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" class="campo" required placeholder="(71) 99999-9999"></label>
-      <div class="grid grid-cols-2 gap-3">
-        <label class="bloco min-w-0">Data da entrega *<input name="data" type="date" class="campo" required></label>
-        <label class="bloco min-w-0">Hora *<input name="hora" type="time" class="campo" required></label>
+      <div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="bloco min-w-0">Data da entrega *<input name="data" type="date" class="campo" required></label>
+          <label class="bloco min-w-0">Hora *<input name="hora" type="time" class="campo" required></label>
+        </div>
+        <div class="atalhos"><button type="button" data-dia="0">Hoje</button><button type="button" data-dia="1">Amanhã</button></div>
       </div>
       <fieldset class="bloco">
         <legend class="mb-2 font-semibold">Itens do pedido *</legend>
-        <div class="cabecalho-itens" aria-hidden="true">
-          <span>Descrição do pedido</span>
-          <span>Quantidade</span>
-          <span>Valor unitário</span>
-          <span></span>
-        </div>
         <div id="linhasItens" class="espaco-itens"></div>
+        <button type="button" id="btnAddItem" class="btn btn-leve adicionar-item"><i data-lucide="plus"></i>Adicionar item</button>
       </fieldset>
       <label class="bloco">Observações<textarea name="obs" rows="2" class="campo" placeholder="Ex: topo de bolo, alergias"></textarea></label>
-      <div class="grid grid-cols-2 gap-3">
-        <label class="bloco min-w-0">Valor total (R$)<input name="total" class="campo" readonly tabindex="-1"></label>
-        <label class="bloco min-w-0">Sinal (R$)<input name="sinal" inputmode="decimal" class="campo" placeholder="0,00"></label>
+      <div class="fechamento">
+        <div class="linha-valor"><span>Total do pedido</span><output id="totalTexto">R$ 0,00</output></div>
+        <label class="bloco">Sinal (R$)<input name="sinal" inputmode="decimal" class="campo" placeholder="0,00"></label>
+        <div class="atalhos"><button type="button" id="btnMetade">Metade do total</button><button type="button" id="btnTudo">Total pago</button></div>
+        <label id="blocoDataSinal" class="bloco hidden">Data do pagamento do sinal<input name="dataSinal" type="date" class="campo"></label>
+        <div class="linha-valor destaque"><span>Restante a pagar</span><output id="restante">R$ 0,00</output></div>
       </div>
-      <label id="blocoDataSinal" class="bloco hidden">Data do pagamento do sinal<input name="dataSinal" type="date" class="campo"></label>
-      <div class="rounded-xl bg-areia p-3 flex justify-between items-center gap-2"><span class="font-semibold">Restante a pagar</span><output id="restante" class="text-xl font-bold text-terra">R$ 0,00</output></div>
       <fieldset>
         <legend class="font-semibold mb-1">Forma de entrega</legend>
         <div class="grid grid-cols-2 gap-2">
@@ -117,7 +116,7 @@
   <div id="perguntaBotoes" class="grid gap-2"></div>
 </dialog>
 
-<div id="toast" role="status" class="hidden fixed z-30 left-4 right-4 bottom-24 sm:bottom-6 mx-auto max-w-md rounded-xl bg-cacau text-white px-4 py-3 text-center font-semibold shadow-lg"></div>
+<div id="toast" role="status" class="hidden fixed z-30 left-4 right-4 bottom-24 sm:bottom-6 mx-auto max-w-md"><span id="toastTexto"></span><button type="button" id="toastAcao" class="hidden">Desfazer</button></div>
 
 <script src="js/icones.js"></script>
 <script src="js/config.js"></script>

@@ -27,7 +27,9 @@ function linkWa(p) {
   if (p.obs) l.push(`*Observações:* ${p.obs}`);
   l.push(`*${p.forma === 'entrega' ? 'Entrega' : 'Retirada'}:* ${dataBR(p.data)} às ${p.hora}`);
   if (p.forma === 'entrega') l.push(`*Endereço:* ${p.endereco}`);
-  l.push('', `*Valor total:* ${brl(p.total)}`, `*Sinal pago:* ${brl(p.sinal)}${p.dataSinal ? ` em ${dataBR(p.dataSinal)}` : ''}`, `*Restante a pagar:* ${brl(resto(p))}`, '',
+  l.push('', `*Valor total:* ${brl(p.total)}`, `*Sinal pago:* ${brl(p.sinal)}${p.dataSinal ? ` em ${dataBR(p.dataSinal)}` : ''}`,
+    ...(p.recebido ? [`*Restante pago:* ${brl(p.recebido)}${p.dataRecebido ? ` em ${dataBR(p.dataRecebido)}` : ''}`] : []),
+    `*Restante a pagar:* ${brl(resto(p))}`, '',
     p.status === 'orcamento' ? 'Posso confirmar o pedido para você?' : 'Muito obrigada pela preferência!');
   return `https://wa.me/${numeroWa(p.telefone)}?text=${encodeURIComponent(l.join('\n'))}`;
 }
