@@ -64,6 +64,19 @@ Exporte backups com frequência.
 
 ## Publicar com banco de dados
 
+### Publicação automática pelo GitHub
+
+O Worker `pedidos-confeitaria` é publicado pelo Cloudflare a cada envio ao branch `dev`. A ligação fica em **Workers & Pages > pedidos-confeitaria > Settings > Builds**, com:
+
+- **Root directory:** `servidor`
+- **Deploy command:** `npx wrangler deploy`
+
+Essa publicação não altera as tabelas. Se houver um arquivo novo em `servidor/migrations`, rode antes `npx wrangler d1 migrations apply DB --remote`.
+
+A senha do app fica em **Settings > Variables and Secrets**, no segredo `SENHA_ACESSO`, com pelo menos 12 caracteres. Trocar a senha exige entrar de novo em todos os aparelhos.
+
+### Publicação manual em outra conta
+
 Precisa de uma conta gratuita no [Cloudflare](https://dash.cloudflare.com/sign-up) e do [Node.js](https://nodejs.org/) 22 ou mais recente. No terminal, dentro da pasta `servidor`:
 
 1. `npm install`

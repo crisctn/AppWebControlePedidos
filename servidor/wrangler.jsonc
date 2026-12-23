@@ -11,8 +11,8 @@
     {
       "binding": "DB",
       "database_name": "confeitaria",
-      // Troque pelo id mostrado por "npx wrangler d1 create confeitaria".
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // Banco da confeitaria. Para publicar em outra conta, troque pelo id de "npx wrangler d1 create confeitaria".
+      "database_id": "9082c0dd-23e7-4c89-8243-f63ed23faa86"
     }
   ],
   // O deploy falha se a senha de acesso ainda não tiver sido definida.
