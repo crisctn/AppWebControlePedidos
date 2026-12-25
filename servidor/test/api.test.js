@@ -133,9 +133,10 @@ test('avisa o aparelho quando o banco voltou a um ponto anterior', async () => {
 
 test('publica o app, mas não o resto do repositório', async () => {
   const inicio = await servidor.fetch(`${ORIGEM}/`);
-  assert.match(await inicio.text(), /Pedidos da Confeitaria/);
+  assert.match(await inicio.text(), /Pedidos - Bebel Melo/);
   assert.match(inicio.headers.get('Content-Security-Policy'), /default-src 'self'/);
-  assert.equal((await servidor.fetch(`${ORIGEM}/js/app.js`)).status, 200);
+  for (const arquivo of ['js/app.js', 'img/logo.png'])
+    assert.equal((await servidor.fetch(`${ORIGEM}/${arquivo}`)).status, 200, arquivo);
   for (const arquivo of ['README.md', '.git/config', 'servidor/wrangler.jsonc', 'servidor/src/index.js', '.assetsignore'])
     assert.equal((await servidor.fetch(`${ORIGEM}/${arquivo}`)).status, 404, arquivo);
 });

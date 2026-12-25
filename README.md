@@ -1,4 +1,4 @@
-# Pedidos da Confeitaria
+# Pedidos - Bebel Melo
 
 Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navegador do celular ou do computador. Pode funcionar sozinho, guardando os pedidos só no aparelho, ou com um banco de dados SQLite compartilhado entre os aparelhos.
 
@@ -125,7 +125,7 @@ O D1 permite voltar o banco a um momento dos últimos 7 dias no plano gratuito, 
 | `js/backup.js` | Exportar e restaurar backup |
 | `js/eventos.js`, `js/app.js` | Cliques, filtros e inicialização |
 | `js/config.js`, `js/utilitarios.js`, `js/icones.js` | Status, datas, valores e ícones |
-| `css/`, `fonts/` | Visual e fontes locais, para funcionar offline |
+| `css/`, `fonts/`, `img/` | Visual, fontes e logo locais, para funcionar offline |
 
 ## Tecnologias
 
