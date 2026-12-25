@@ -118,11 +118,10 @@ function render() {
   $('rAtrasados').classList.toggle('hidden', !na);
   document.querySelectorAll('.aba').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filtro));
 
-  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-  const q = norm($('busca').value), digitos = /^[\d\s()+-]+$/.test(q) ? q.replace(/\D/g, '') : '';
+  const q = semAcento($('busca').value), digitos = /^[\d\s()+-]+$/.test(q) ? q.replace(/\D/g, '') : '';
   const regra = { todos: () => true, hoje: p => p.data === h, amanha: p => p.data === amanha(), abertos: aberto, entregues: p => !aberto(p) }[filtro];
   // Abertos primeiro (o mais próximo no topo); entregues ao final (o mais recente primeiro).
-  const vis = pedidos.filter(p => regra(p) && (norm(p.nome).includes(q) || (digitos && p.telefone.replace(/\D/g, '').includes(digitos))))
+  const vis = pedidos.filter(p => regra(p) && (semAcento(p.nome).includes(q) || (digitos && p.telefone.replace(/\D/g, '').includes(digitos))))
     .sort((a, b) => aberto(b) - aberto(a) || (aberto(a) ? momento(a) - momento(b) : momento(b) - momento(a)));
   $('lista').innerHTML = agenda(vis);
   const semNada = { todos: 'Nenhum pedido encontrado.', hoje: 'Nenhuma entrega marcada para hoje.', amanha: 'Nenhuma entrega marcada para amanhã.', abertos: 'Nenhum pedido em aberto.', entregues: 'Nenhum pedido entregue ainda.' };

@@ -12,19 +12,20 @@ class ErroServidor extends Error {
 
 const sincronizacaoAtiva = () => ler(CHAVE_SERVIDOR) === '1';
 let situacao = 'offline', timerSinc;
-// Versões que o servidor não aceitou ({ id: versão }); só são reenviadas se o pedido mudar.
-const recusados = new Map();
+// Versões que o servidor não aceitou ({ id: versão }); só são reenviadas se o pedido ou produto mudar.
+const recusados = new Map(), recusadosProdutos = new Map();
+const totalRecusados = () => recusados.size + recusadosProdutos.size;
 
-/* Estado: última revisão recebida e a versão de cada pedido que o servidor já conhece. */
-function lerEstadoSinc() {
+/* Estado: última revisão recebida e a versão de cada registro que o servidor já conhece (pedidos e produtos têm o seu). */
+function lerEstadoSinc(chave = CHAVE_SINC) {
   try {
-    const { revisao, versoes } = JSON.parse(ler(CHAVE_SINC));
+    const { revisao, versoes } = JSON.parse(ler(chave));
     if (Number.isSafeInteger(revisao)) return { revisao, versoes: new Map(Object.entries(versoes)) };
   } catch {}
   return { revisao: 0, versoes: new Map() };
 }
-function gravarEstadoSinc({ revisao, versoes }) {
-  localStorage.setItem(CHAVE_SINC, JSON.stringify({ revisao, versoes: Object.fromEntries(versoes) }));
+function gravarEstadoSinc({ revisao, versoes }, chave = CHAVE_SINC) {
+  localStorage.setItem(chave, JSON.stringify({ revisao, versoes: Object.fromEntries(versoes) }));
 }
 
 // Versão de cada registro deste aparelho: a do pedido ou, se foi excluído, o momento da exclusão.
@@ -73,7 +74,44 @@ function aplicarRemotos(remotos, enviadas, estado) {
   if (!gravarPedidos()) throw new Error('Não foi possível salvar neste aparelho.');
 }
 
+/* Produtos: nunca são excluídos, só desativados, então basta comparar versões. */
+function produtosPendentes({ versoes }) {
+  return produtos.filter(p => versoes.get(p.id) !== p.atualizado && recusadosProdutos.get(p.id) !== p.atualizado);
+}
+
+function aplicarProdutosRemotos(remotos, enviadas, estado) {
+  for (const remoto of remotos) {
+    const p = validarProduto(remoto);
+    if (!p) continue;
+    const atual = produtoPorId(p.id);
+    if (atual && atual.atualizado !== estado.versoes.get(p.id) && atual.atualizado !== enviadas.get(p.id)) continue;
+    if (atual) Object.assign(atual, p); else produtos.push(p);
+    estado.versoes.set(p.id, p.atualizado);
+  }
+  if (!gravarProdutos()) throw new Error('Não foi possível salvar neste aparelho.');
+}
+
+async function trocarProdutos() {
+  let estado = lerEstadoSinc(CHAVE_SINC_PRODUTOS), continuar = true;
+  if ([...estado.versoes.keys()].some(id => !produtoPorId(id))) estado = { revisao: 0, versoes: new Map() };
+  while (continuar) {
+    const envio = produtosPendentes(estado).slice(0, LOTE_SINC);
+    const enviadas = new Map(envio.map(p => [p.id, p.atualizado]));
+    const r = await chamarServidor('produtos/sincronizar', { desde: estado.revisao, alteracoes: envio });
+    if (r.reiniciar) { estado = { revisao: 0, versoes: new Map() }; continue; }
+    aplicarProdutosRemotos(r.produtos, enviadas, estado);
+    for (const id of r.recusados) recusadosProdutos.set(id, enviadas.get(id));
+    estado.revisao = r.revisao;
+    gravarEstadoSinc(estado, CHAVE_SINC_PRODUTOS);
+    continuar = r.mais || produtosPendentes(estado).length > 0;
+  }
+}
+
+const totalPendentes = () => alteracoesPendentes(lerEstadoSinc()).length + produtosPendentes(lerEstadoSinc(CHAVE_SINC_PRODUTOS)).length;
+
+// Produtos primeiro, para a tela de pedido já ter o cadastro.
 async function trocarDiferencas() {
+  await trocarProdutos();
   let estado = lerEstadoSinc(), continuar = true;
   // Pedido que sumiu sem ter sido excluído (dados danificados ou apagados): baixa tudo de novo.
   const locais = versoesLocais();
@@ -93,7 +131,7 @@ async function trocarDiferencas() {
 
 function mostrarSituacao(nova = situacao) {
   situacao = nova;
-  const ativa = sincronizacaoAtiva(), n = ativa ? alteracoesPendentes(lerEstadoSinc()).length : 0;
+  const ativa = sincronizacaoAtiva(), n = ativa ? totalPendentes() : 0;
   $('btnSinc').classList.toggle('hidden', !ativa);
   $('btnSinc').dataset.situacao = situacao;
   $('btnSinc').textContent = TEXTO_SINC[situacao] + (n && situacao !== 'sincronizando' ? ` · ${n} a enviar` : '');
@@ -110,13 +148,15 @@ async function sincronizar() {
   mostrarSituacao('sincronizando');
   try {
     await navigator.locks.request(TRAVA_SINC, trocarDiferencas);
-    mostrarSituacao(recusados.size ? 'erro' : 'ok');
+    mostrarSituacao(totalRecusados() ? 'erro' : 'ok');
     if (recusados.size) avisar(`O servidor não aceitou ${recusados.size} pedido(s). Eles continuam neste aparelho: abra, confira e salve de novo.`);
+    if (recusadosProdutos.size) avisar(`O servidor não aceitou ${recusadosProdutos.size} produto(s). Eles continuam neste aparelho: abra, confira e salve de novo.`);
   } catch (e) {
     const semSessao = e instanceof ErroServidor && e.status === 401;
     mostrarSituacao(semSessao ? 'entrar' : e instanceof TypeError ? 'offline' : 'erro');
     if (!(e instanceof ErroServidor) && !(e instanceof TypeError)) console.error(e);
   } finally {
+    produtosMudaram();
     renderSeLivre();
   }
 }
@@ -132,6 +172,7 @@ function agendarSincronizacao() {
 function recusadosAlterados() {
   const locais = versoesLocais();
   for (const [id, versao] of recusados) if (locais.get(id) !== versao) recusados.delete(id);
+  for (const [id, versao] of recusadosProdutos) if (produtoPorId(id)?.atualizado !== versao) recusadosProdutos.delete(id);
 }
 
 /* Entrar e sair */
@@ -162,16 +203,16 @@ $('btnSair').onclick = async () => {
     // Na mesma trava da sincronização, para outra aba não regravar os pedidos depois da saída.
     await navigator.locks.request(TRAVA_SINC, async () => {
       await trocarDiferencas();
-      if (recusados.size) return;
+      if (totalRecusados()) return;
       await chamarServidor('sair', {});
       saiu = true;
-      // Um pedido salvo durante a saída ainda não chegou ao banco: nesse caso, mantém a cópia local.
-      if (alteracoesPendentes(lerEstadoSinc()).length) return;
-      for (const chave of [CHAVE, CHAVE_EXCLUIDOS, CHAVE_SINC]) localStorage.removeItem(chave);
-      pedidos = [];
+      // Um pedido ou produto salvo durante a saída ainda não chegou ao banco: nesse caso, mantém a cópia local.
+      if (totalPendentes()) return;
+      for (const chave of [CHAVE, CHAVE_EXCLUIDOS, CHAVE_SINC, CHAVE_PRODUTOS, CHAVE_SINC_PRODUTOS]) localStorage.removeItem(chave);
+      pedidos = []; produtos = [];
     });
   } catch {}
-  render();
+  render(); produtosMudaram();
   if (!saiu) return toast('Não foi possível sincronizar antes de sair. Nada foi apagado.');
   mostrarSituacao('entrar');
   if (pedidos.length) toast('Há alterações não enviadas. Entre de novo para enviá-las.');

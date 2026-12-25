@@ -1,17 +1,14 @@
 /* Validação e sincronização dos pedidos com o banco SQLite */
-import { ErroHttp } from './http.js';
+import { idValido, inteiro, sincronizarTabela, texto } from './colecao.js';
 
-const MAX_ALTERACOES = 200;
-const POR_PAGINA = 500;
 const MAX_CARACTERES_PEDIDO = 20000;
 const STATUS = ['orcamento', 'confirmado', 'producao', 'pronto', 'entregue'];
 
-const texto = v => typeof v === 'string';
-const inteiro = v => Number.isSafeInteger(v) && v >= 0;
 const data = v => texto(v) && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const dataOpcional = v => v === '' || data(v);
-const itemValido = i => !!i && texto(i.descricao) && inteiro(i.quantidade) && i.quantidade > 0 && inteiro(i.valorUnitario);
-const idValido = v => texto(v) && v.length > 0 && v.length <= 100;
+// produtoId aponta para o cadastro; pedidos anteriores ao cadastro não o têm.
+const itemValido = i => !!i && (i.produtoId === undefined || idValido(i.produtoId)) && texto(i.descricao)
+  && inteiro(i.quantidade) && i.quantidade > 0 && inteiro(i.valorUnitario);
 
 // Mesmos campos que js/armazenamento.js produz no app.
 const pedidoValido = p => texto(p.nome) && p.nome.trim() !== '' && texto(p.telefone) && data(p.data)
@@ -20,13 +17,13 @@ const pedidoValido = p => texto(p.nome) && p.nome.trim() !== '' && texto(p.telef
   && inteiro(p.recebido) && dataOpcional(p.dataRecebido) && ['retirada', 'entrega'].includes(p.forma)
   && texto(p.endereco) && STATUS.includes(p.status) && JSON.stringify(p).length <= MAX_CARACTERES_PEDIDO;
 
-const alteracaoValida = a => !!a && idValido(a.id) && inteiro(a.atualizado) && (a.excluido === true || pedidoValido(a));
+const alteracaoValida = a => a.excluido === true || pedidoValido(a);
 
-// Um relógio adiantado não pode fazer uma alteração vencer as que ainda virão.
-function normalizar(a, agora) {
-  const atualizado = Math.min(a.atualizado, agora);
+function normalizar(a, atualizado) {
   if (a.excluido === true) return { id: a.id, atualizado, excluido: 1 };
-  return { ...a, atualizado, excluido: 0, itens: a.itens.map(({ descricao, quantidade, valorUnitario }) => ({ descricao, quantidade, valorUnitario })) };
+  const itens = a.itens.map(({ produtoId, descricao, quantidade, valorUnitario }) =>
+    ({ ...(produtoId !== undefined && { produtoId }), descricao, quantidade, valorUnitario }));
+  return { ...a, atualizado, excluido: 0, itens };
 }
 
 // Uma única instrução para o lote todo: o plano gratuito limita as consultas por requisição.
@@ -60,31 +57,5 @@ function paraApp(l) {
  * Grava as alterações de um aparelho e devolve o que mudou desde a revisão que ele conhece.
  * Os pedidos enviados voltam sempre, com a versão que prevaleceu no banco.
  */
-export async function sincronizar(db, { desde, alteracoes }) {
-  if (!inteiro(desde) || !Array.isArray(alteracoes) || alteracoes.length > MAX_ALTERACOES) throw new ErroHttp(400, 'Sincronização inválida.');
-  const agora = Date.now();
-  const aceitas = alteracoes.filter(alteracaoValida).map(a => normalizar(a, agora));
-  const recusados = alteracoes.filter(a => !alteracaoValida(a)).map(a => a?.id).filter(texto);
-
-  const consultas = [
-    db.prepare('SELECT COALESCE(MAX(revisao), 0) AS ultima FROM pedidos'),
-    db.prepare('SELECT * FROM pedidos WHERE revisao > ? ORDER BY revisao LIMIT ?').bind(desde, POR_PAGINA)
-  ];
-  if (aceitas.length) {
-    consultas.unshift(db.prepare(GRAVAR).bind(JSON.stringify(aceitas)));
-    consultas.push(db.prepare('SELECT * FROM pedidos WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(aceitas.map(a => a.id))));
-  }
-  const respostas = await db.batch(consultas);
-  if (aceitas.length) respostas.shift();
-  const [{ results: [{ ultima }] }, { results: novidades }, enviados] = respostas;
-
-  const linhas = new Map([...novidades, ...(enviados?.results ?? [])].map(l => [l.id, l]));
-  return {
-    revisao: novidades.at(-1)?.revisao ?? desde,
-    mais: novidades.length === POR_PAGINA,
-    // O banco voltou a um ponto anterior ao que o aparelho conhece: ele precisa recomeçar.
-    reiniciar: desde > ultima,
-    pedidos: [...linhas.values()].map(paraApp),
-    recusados
-  };
-}
+export const sincronizar = (db, corpo) => sincronizarTabela(db, corpo,
+  { tabela: 'pedidos', campo: 'pedidos', valida: alteracaoValida, normaliza: normalizar, gravar: GRAVAR, paraApp });
