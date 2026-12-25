@@ -83,9 +83,8 @@ function cartao(p) {
   </details></li>`;
 }
 function tituloDia(iso) {
-  const longo = new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const ano = iso.slice(0, 4) === hoje().slice(0, 4) ? '' : ` de ${iso.slice(0, 4)}`;
-  const data = longo[0].toUpperCase() + longo.slice(1) + ano;
+  const longo = new Date(iso + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const data = longo[0].toUpperCase() + longo.slice(1);
   if (iso === hoje()) return ['Hoje', data];
   if (iso === amanha()) return ['Amanhã', data];
   return [data, ''];

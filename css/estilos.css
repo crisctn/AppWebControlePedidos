@@ -58,6 +58,13 @@ header .btn svg{padding:0;background:none}
 .dia h2{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:0 .25rem .375rem;border-bottom:2px solid var(--primario);font:600 1.25rem/1.6rem Fraunces,Georgia,serif}
 .dia h2 em{font:400 .875rem Atkinson,sans-serif;color:var(--suave);margin-left:.375rem}
 .dia h2 small{font:400 .8125rem Atkinson,sans-serif;color:var(--suave);white-space:nowrap}
+/* No celular a fonte acompanha a largura da tela, para a data com o ano caber em uma linha. */
+@media(max-width:540px){
+  .dia h2{gap:.5rem;font-size:clamp(.6875rem,3.75vw,1.125rem)}
+  .dia h2>span{white-space:nowrap}
+  .dia h2 em{font-size:clamp(.625rem,3.3vw,.875rem)}
+  .dia h2 small{font-size:clamp(.625rem,3vw,.8125rem)}
+}
 .dia.atraso h2{color:var(--erro);border-color:var(--erro)}
 .pedido{margin-top:.5rem;border:1px solid var(--linha);border-radius:20px;background:#fff;overflow:hidden}
 .pedido:has(>details[open]){border-color:var(--primario);box-shadow:0 6px 18px -10px rgba(50,19,38,.4)}
