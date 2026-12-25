@@ -3,6 +3,8 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Para buscas: ignora acentos, maiúsculas e espaços nas pontas.
+const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const brl = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 // Valores guardados em centavos. Aceita "150", "150,50", "150.50", "1.250,00" e "1.250". Retorna NaN se inválido.
 function centavos(txt) {
@@ -24,6 +26,8 @@ const resto = p => Math.max(p.total - p.sinal - p.recebido, 0);
 const aberto = p => p.status !== 'entregue';
 const atrasado = p => aberto(p) && momento(p) < new Date();
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Momento de uma alteração, sempre posterior ao da versão alterada, mesmo com o relógio do aparelho atrasado.
+const novaVersao = (anterior = 0) => Math.max(Date.now(), anterior + 1);
 const textoItens = itens => (Array.isArray(itens) ? itens : [{ descricao: String(itens || ''), quantidade: 1, valorUnitario: 0 }])
   .filter(item => item.descricao)
   .map(item => `${item.quantidade}x ${item.descricao} - ${brl(item.quantidade * item.valorUnitario)}`)

@@ -8,12 +8,12 @@ $('lista').addEventListener('toggle', e => {
 // Aplica uma mudança no pedido e oferece desfazer.
 function alterar(p, mudanca, msg) {
   const antes = Object.fromEntries(Object.keys(mudanca).map(k => [k, p[k]]));
-  Object.assign(p, mudanca, { atualizado: Date.now() });
+  Object.assign(p, mudanca, { atualizado: novaVersao(p.atualizado) });
   const ok = salvar(); render();
   if (ok) toast(msg, () => {
     const atual = pedidos.find(x => x.id === p.id); // a lista pode ter sido recarregada
     if (!atual) return;
-    Object.assign(atual, antes, { atualizado: Date.now() });
+    Object.assign(atual, antes, { atualizado: novaVersao(atual.atualizado) });
     salvar(); render();
   });
 }
@@ -31,7 +31,9 @@ $('lista').addEventListener('click', async e => {
   if (b.dataset.acao === 'avancar') return mudarStatus(p, PROXIMO[p.status][0]);
   if (b.dataset.acao === 'desquitar') return alterar(p, { recebido: 0, dataRecebido: '' }, `${p.nome}: quitação desfeita`);
   if (!await perguntar(`Confirmar o recebimento de ${brl(resto(p))} de ${p.nome}?`, [['Sim, recebi', true, 'bg-terra text-white']])) return;
-  alterar(p, { recebido: p.recebido + resto(p), dataRecebido: hoje() }, `${p.nome}: pedido quitado`);
+  const atual = pedidos.find(x => x.id === p.id); // pode ter mudado enquanto a pergunta estava aberta
+  if (!atual || !resto(atual)) return render();
+  alterar(atual, { recebido: atual.recebido + resto(atual), dataRecebido: hoje() }, `${atual.nome}: pedido quitado`);
 });
 
 $('rAtrasados').onclick = () => {

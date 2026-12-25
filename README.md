@@ -1,8 +1,12 @@
 # Pedidos da Confeitaria
 
-Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navegador do celular ou do computador, sem servidor nem cadastro.
+Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navegador do celular ou do computador. Pode funcionar sozinho, guardando os pedidos só no aparelho, ou com um banco de dados SQLite compartilhado entre os aparelhos.
 
 ## Como usar
+
+**Com banco de dados compartilhado:** publique o servidor uma vez (veja [Publicar com banco de dados](#publicar-com-banco-de-dados)) e abra o endereço dele em cada aparelho.
+
+**Sem servidor, em um aparelho só:**
 
 1. Baixe o projeto completo, mantendo a estrutura de pastas.
 2. Abra o arquivo `index.html` no navegador, fora do modo anônimo.
@@ -15,12 +19,20 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - "A receber" não soma orçamentos, que aparecem à parte.
 - Alerta vermelho com a quantidade de pedidos atrasados; toque nele para ir até eles.
 
+### Produtos
+
+- O botão **Produtos**, no topo, abre o cadastro, com busca. Cada produto tem descrição e preço.
+- Não pode haver dois produtos disponíveis com a mesma descrição.
+- Produto não é apagado: desmarque **Disponível para novos pedidos** para tirá-lo da escolha. Os pedidos antigos continuam mostrando o item.
+
 ### Novo pedido
 
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
-- São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item com descrição.
-- Cada item tem quantidade e valor unitário. O total e o restante são calculados automaticamente.
-- O valor unitário é obrigatório. Para um item de cortesia, digite 0.
+- São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item.
+- Cada item é escolhido no cadastro de produtos, com busca pelo nome. O preço vem do cadastro e pode ser mudado só naquele pedido, para desconto ou cortesia (digite 0).
+- O pedido guarda a descrição e o preço do dia: mudar o produto depois não altera pedidos já feitos.
+- Pedidos feitos antes do cadastro de produtos continuam com os itens como estavam.
+- O total e o restante são calculados automaticamente.
 - O sinal não pode ser maior que o total.
 - Ao informar o sinal, é possível registrar a data do pagamento, que aparece no pedido e na mensagem do WhatsApp.
 - Na forma **Entrega**, o endereço é obrigatório.
@@ -44,12 +56,58 @@ Toque no pedido para abrir as opções:
 
 ## Dados e backup
 
-Os pedidos ficam salvos no `localStorage`, **somente naquele navegador e naquele aparelho**. Não há sincronização entre aparelhos, e limpar os dados do navegador apaga os pedidos.
+**Com o servidor**, os pedidos e os produtos ficam em um banco SQLite no Cloudflare D1, e cada aparelho mantém uma cópia:
 
-- **Exportar Backup:** gera um arquivo `.json`, que também serve para levar os pedidos a outro aparelho.
-- **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo. Ao juntar, pedidos excluídos neste aparelho não voltam; para recuperá-los, use substituir.
+- Sem internet, o app abre e funciona normalmente depois do primeiro acesso. As alterações são enviadas quando a conexão volta.
+- O botão no topo mostra a situação (Sincronizado, Sem conexão, quantos falta enviar); toque nele para sincronizar na hora.
+- Se dois aparelhos alterarem o mesmo pedido, vale a alteração mais recente do pedido inteiro.
+- O acesso é por uma senha única. **Sair deste aparelho** envia o que falta e apaga a cópia local; use em aparelhos emprestados.
+
+**Sem o servidor** (arquivo aberto no computador ou GitHub Pages), os pedidos ficam no `localStorage`, **somente naquele navegador e naquele aparelho**. Limpar os dados do navegador apaga os pedidos.
+
+- **Exportar Backup:** gera um arquivo `.json`, com pedidos e produtos, que também serve para levá-los a outro aparelho. Ao restaurar, os produtos do backup são sempre juntados aos existentes.
+- **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo. Ao juntar, pedidos excluídos neste aparelho não voltam; para recuperá-los, use substituir. Com o servidor, o resultado vale para todos os aparelhos.
 
 Exporte backups com frequência.
+
+## Publicar com banco de dados
+
+### Publicação automática pelo GitHub
+
+O Worker `pedidos-confeitaria` é publicado pelo Cloudflare a cada envio ao branch `dev`. A ligação fica em **Workers & Pages > pedidos-confeitaria > Settings > Builds**, com:
+
+- **Root directory:** `servidor`
+- **Deploy command:** `npx wrangler deploy`
+
+Essa publicação não altera as tabelas. Se houver um arquivo novo em `servidor/migrations`, rode antes `npx wrangler d1 migrations apply DB --remote`.
+
+A senha do app fica em **Settings > Variables and Secrets**, no segredo `SENHA_ACESSO`, com pelo menos 12 caracteres. Trocar a senha exige entrar de novo em todos os aparelhos.
+
+### Publicação manual em outra conta
+
+Precisa de uma conta gratuita no [Cloudflare](https://dash.cloudflare.com/sign-up) e do [Node.js](https://nodejs.org/) 22 ou mais recente. No terminal, dentro da pasta `servidor`:
+
+1. `npm install`
+2. `npx wrangler login` abre o navegador para autorizar o acesso à sua conta.
+3. `npx wrangler d1 create confeitaria --location enam` cria o banco. Copie o `database_id` mostrado para o `wrangler.jsonc`. Se o comando oferecer alterar o arquivo, recuse.
+4. `npx wrangler secret put SENHA_ACESSO` define a senha do app. Use pelo menos 12 caracteres, de preferência uma frase longa. Aceite criar o Worker, se for perguntado.
+5. `npm run publicar` cria as tabelas, publica o app e mostra o endereço.
+
+Para publicar uma versão nova, repita só o passo 5. Para trocar a senha, repita o passo 4: todos os aparelhos precisarão entrar de novo.
+
+### Trazer os pedidos atuais
+
+1. Em cada aparelho, abra o app antigo e use **Exportar Backup**.
+2. No endereço novo, entre com a senha e use **Restaurar Backup** com cada arquivo, escolhendo **Juntar**.
+3. Confira os pedidos e passe a usar só o endereço novo.
+
+### Testar no computador
+
+Em `servidor`, copie `.dev.vars.example` para `.dev.vars` e rode `npm run dev`. Os testes rodam com `npm test`.
+
+### Recuperar o banco
+
+O D1 permite voltar o banco a um momento dos últimos 7 dias no plano gratuito, com `npx wrangler d1 time-travel restore confeitaria --timestamp=<data e hora>`. Exportar backups continua recomendado.
 
 ## Estrutura do projeto
 
@@ -60,6 +118,10 @@ Exporte backups com frequência.
 | `js/interface.js` | Agenda, resumo e avisos |
 | `js/formulario.js` | Cadastro e edição |
 | `js/telefone.js` | Máscara de telefone e mensagem do WhatsApp |
+| `js/sincronizacao.js` | Troca de pedidos com o servidor, entrar e sair |
+| `sw.js` | Abre o app sem internet |
+| `servidor/` | API (Cloudflare Worker), tabelas do banco e testes |
+| `_headers`, `.assetsignore` | Segurança e arquivos publicados no Cloudflare |
 | `js/backup.js` | Exportar e restaurar backup |
 | `js/eventos.js`, `js/app.js` | Cliques, filtros e inicialização |
 | `js/config.js`, `js/utilitarios.js`, `js/icones.js` | Status, datas, valores e ícones |
@@ -67,8 +129,4 @@ Exporte backups com frequência.
 
 ## Tecnologias
 
-HTML, Tailwind CSS e JavaScript puro, com scripts clássicos para que o app abra com duplo clique.
-
-## Evolução prevista
-
-Manter o banco de dados separado do navegador, como em SQLite.
+HTML, Tailwind CSS e JavaScript puro, com scripts clássicos para que o app abra com duplo clique. No servidor, Cloudflare Workers e D1 (SQLite).

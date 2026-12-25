@@ -20,6 +20,15 @@ header h1{letter-spacing:-.025em;font-weight:700}
 header .mx-auto{min-height:4.25rem;padding-block:.625rem}
 header svg{box-sizing:content-box;padding:.55rem;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.14)}
 header .btn svg{padding:0;background:none}
+#btnSinc{min-height:2.5rem;flex-shrink:0;max-width:45%;padding:.25rem .75rem;border:1px solid rgba(255,255,255,.5);border-radius:999px;font-size:.8125rem;line-height:1.2}
+#btnSinc.hidden{display:none}
+#btnSinc[data-situacao=entrar],#btnSinc[data-situacao=erro],#btnSinc[data-situacao=offline]{background:#fff;color:var(--primario);font-weight:700}
+#btnSinc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#btnProdutos{min-height:2.5rem;flex-shrink:0;gap:.375rem;padding:.25rem .625rem;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-size:.875rem}
+#btnProdutos:hover{background:rgba(255,255,255,.14)}
+#btnProdutos:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#btnProdutos span{display:none}
+@media(min-width:640px){#btnProdutos span{display:inline}}
 
 /* Controles */
 .btn{min-height:3rem;border-radius:999px;transition:transform .15s ease,background-color .15s ease}
@@ -54,6 +63,13 @@ header .btn svg{padding:0;background:none}
 .dia h2{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:0 .25rem .375rem;border-bottom:2px solid var(--primario);font:600 1.25rem/1.6rem Fraunces,Georgia,serif}
 .dia h2 em{font:400 .875rem Atkinson,sans-serif;color:var(--suave);margin-left:.375rem}
 .dia h2 small{font:400 .8125rem Atkinson,sans-serif;color:var(--suave);white-space:nowrap}
+/* No celular a fonte acompanha a largura da tela, para a data com o ano caber em uma linha. */
+@media(max-width:540px){
+  .dia h2{gap:.5rem;font-size:clamp(.6875rem,3.75vw,1.125rem)}
+  .dia h2>span{white-space:nowrap}
+  .dia h2 em{font-size:clamp(.625rem,3.3vw,.875rem)}
+  .dia h2 small{font-size:clamp(.625rem,3vw,.8125rem)}
+}
 .dia.atraso h2{color:var(--erro);border-color:var(--erro)}
 .pedido{margin-top:.5rem;border:1px solid var(--linha);border-radius:20px;background:#fff;overflow:hidden}
 .pedido:has(>details[open]){border-color:var(--primario);box-shadow:0 6px 18px -10px rgba(50,19,38,.4)}
@@ -121,7 +137,7 @@ header .btn svg{padding:0;background:none}
 .atalhos button{min-height:2.5rem;padding:0 1rem;border:1px solid var(--linha);border-radius:999px;background:var(--suave-fundo);color:var(--primario);font-size:.875rem;font-weight:700}
 .espaco-itens{display:grid;gap:.625rem}
 .linha-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 2.75rem;gap:.5rem;align-items:end;padding:.625rem;border-radius:16px;background:var(--suave-fundo)}
-.linha-item .item-descricao{grid-column:1/-1}
+.linha-item .item-produto{grid-column:1/-1}
 .linha-item label{font-size:.75rem;font-weight:400;color:var(--suave)}
 .linha-item p{grid-column:1/-1;text-align:right;font-weight:400;font-size:.875rem;color:var(--suave)}
 .linha-item p output{font-weight:700;color:var(--texto);margin-left:.25rem}
@@ -129,6 +145,24 @@ header .btn svg{padding:0;background:none}
 .btn-item-remover:hover{background:var(--erro-claro)}
 .btn-item-remover:disabled{visibility:hidden}
 .adicionar-item{width:100%;margin-top:.625rem}
+.sem-produtos{display:grid;gap:.625rem;margin-bottom:.625rem;padding:.875rem;border:1px dashed var(--contorno);border-radius:16px;color:var(--suave)}
+.sem-produtos.hidden{display:none}
+
+/* Cadastro de produtos: uma lista contínua, para não se confundir com os cartões de pedido */
+.grupo-produtos+.grupo-produtos{margin-top:1.25rem}
+.grupo-produtos h3{display:flex;justify-content:space-between;align-items:baseline;padding:0 .25rem .375rem;font:600 1.125rem/1.5rem Fraunces,Georgia,serif}
+.grupo-produtos h3 small{font:400 .8125rem Atkinson,sans-serif;color:var(--suave)}
+.grupo-produtos ul{border:1px solid var(--linha);border-radius:20px;background:#fff;overflow:hidden}
+.grupo-produtos li+li{border-top:1px solid var(--linha)}
+.produto{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;min-height:3.5rem;padding:.625rem .875rem;text-align:left}
+.produto:hover{background:var(--suave-fundo)}
+.produto:focus-visible{outline:3px solid var(--primario);outline-offset:-3px}
+.produto-nome{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.produto-preco{flex-shrink:0;color:var(--primario);font-weight:700;font-variant-numeric:tabular-nums}
+.produto.inativo .produto-nome,.produto.inativo .produto-preco{color:var(--suave);font-weight:400}
+.interruptor{display:flex;align-items:center;gap:.75rem;min-height:3rem;font-weight:600;cursor:pointer}
+.interruptor.hidden{display:none}
+.interruptor input{width:1.375rem;height:1.375rem;accent-color:var(--primario)}
 .fechamento{display:grid;gap:.5rem;padding:.875rem;border:1px solid var(--linha);border-radius:16px}
 .fechamento .atalhos{margin-top:0}
 .linha-valor{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-weight:700}

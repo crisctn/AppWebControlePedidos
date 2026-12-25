@@ -18,6 +18,8 @@
       <h1 class="text-xl font-bold leading-tight">Pedidos da Confeitaria</h1>
       <p id="hojeTexto" class="text-sm text-rose-100"></p>
     </div>
+    <button type="button" id="btnSinc" class="hidden" aria-live="polite"></button>
+    <button type="button" id="btnProdutos" class="btn" aria-label="Produtos"><i data-lucide="package"></i><span>Produtos</span></button>
     <button id="btnNovoTopo" class="hidden sm:flex btn bg-white text-terra"><i data-lucide="plus"></i>Novo pedido</button>
   </div>
 </header>
@@ -51,10 +53,11 @@
   <div id="vazio" class="agenda vazio hidden"></div>
 
   <section class="mt-10 border-t border-borda pt-4 text-center">
-    <p class="text-sm text-suave mb-2">Os pedidos ficam salvos só neste navegador. <span id="ultimoBackup"></span></p>
+    <p class="text-sm text-suave mb-2"><span id="ondeSalva">Os pedidos ficam salvos só neste navegador.</span> <span id="ultimoBackup"></span></p>
     <div class="flex flex-wrap justify-center gap-2">
       <button id="btnExportar" class="btn btn-leve"><i data-lucide="download"></i>Exportar Backup</button>
       <button id="btnRestaurar" class="btn btn-leve"><i data-lucide="upload"></i>Restaurar Backup</button>
+      <button type="button" id="btnSair" class="btn btn-leve hidden">Sair deste aparelho</button>
       <input id="arquivo" type="file" accept=".json,application/json" class="hidden">
     </div>
   </section>
@@ -80,8 +83,14 @@
       </div>
       <fieldset class="bloco">
         <legend class="mb-2 font-semibold">Itens do pedido *</legend>
+        <div id="semProdutos" class="sem-produtos hidden">
+          <p>Os itens do pedido vêm do cadastro de produtos, que ainda está vazio.</p>
+          <button type="button" class="btn bg-terra text-white" data-abrir-produtos><i data-lucide="package"></i>Cadastrar produtos</button>
+        </div>
         <div id="linhasItens" class="espaco-itens"></div>
+        <datalist id="opcoesProdutos"></datalist>
         <button type="button" id="btnAddItem" class="btn btn-leve adicionar-item"><i data-lucide="plus"></i>Adicionar item</button>
+        <div class="atalhos"><button type="button" data-abrir-produtos>Abrir cadastro de produtos</button></div>
       </fieldset>
       <label class="bloco">Observações<textarea name="obs" rows="2" class="campo" placeholder="Ex: topo de bolo, alergias"></textarea></label>
       <div class="fechamento">
@@ -111,9 +120,53 @@
   </form>
 </dialog>
 
+<dialog id="telaProdutos" class="tela">
+  <div class="flex flex-col h-full max-h-[inherit]">
+    <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-2">
+      <h2 class="text-lg font-bold">Produtos</h2>
+      <button type="button" id="btnFecharProdutos" class="btn btn-leve !px-3" aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
+      <label class="relative block">
+        <span class="sr-only">Buscar produto</span>
+        <i data-lucide="search" class="absolute left-3 top-3.5 text-suave pointer-events-none"></i>
+        <input id="buscaProdutos" type="search" class="campo pl-11" placeholder="Buscar produto" autocomplete="off">
+      </label>
+      <div id="listaProdutos"></div>
+      <p id="vazioProdutos" class="vazio hidden"></p>
+    </div>
+    <div class="border-t border-borda p-3">
+      <button type="button" id="btnNovoProduto" class="btn bg-terra text-white w-full text-lg"><i data-lucide="plus"></i>Novo produto</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="edicaoProduto" class="caixa">
+  <form id="formProduto" class="grid gap-3" novalidate>
+    <h2 id="tituloProduto" class="text-lg font-bold">Novo produto</h2>
+    <label class="bloco">Descrição *<input name="descricao" class="campo" maxlength="200" autocomplete="off" placeholder="Ex: Bolo 2kg Ninho"></label>
+    <label class="bloco">Preço (R$) *<input name="preco" class="campo" inputmode="decimal" placeholder="0,00"></label>
+    <label id="blocoAtivo" class="interruptor"><input type="checkbox" name="ativo"><span>Disponível para novos pedidos</span></label>
+    <p id="erroProduto" role="alert" class="hidden font-semibold text-red-700"></p>
+    <button type="button" id="btnSalvarProduto" class="btn bg-terra text-white">Salvar produto</button>
+    <button type="button" id="btnCancelarProduto" class="btn btn-leve">Cancelar</button>
+  </form>
+</dialog>
+
 <dialog id="pergunta" class="caixa">
   <p id="perguntaTexto" class="mb-4 text-lg"></p>
   <div id="perguntaBotoes" class="grid gap-2"></div>
+</dialog>
+
+<dialog id="entrar" class="caixa">
+  <form id="formEntrar" class="grid gap-3">
+    <h2 class="text-lg font-bold">Entrar</h2>
+    <p>Use a senha da confeitaria para ver e sincronizar os pedidos neste aparelho.</p>
+    <label class="bloco">Senha<input id="senha" type="password" class="campo" required autocomplete="current-password"></label>
+    <p id="erroEntrar" role="alert" class="hidden font-semibold text-red-700"></p>
+    <button id="btnEntrar" class="btn bg-terra text-white">Entrar</button>
+    <button type="button" id="btnFecharEntrar" class="btn btn-leve">Agora não</button>
+  </form>
 </dialog>
 
 <div id="toast" role="status" class="hidden fixed z-30 left-4 right-4 bottom-24 sm:bottom-6 mx-auto max-w-md"><span id="toastTexto"></span><button type="button" id="toastAcao" class="hidden">Desfazer</button></div>
@@ -122,11 +175,13 @@
 <script src="js/config.js"></script>
 <script src="js/utilitarios.js"></script>
 <script src="js/armazenamento.js"></script>
+<script src="js/produtos.js"></script>
 <script src="js/telefone.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/formulario.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/eventos.js"></script>
+<script src="js/sincronizacao.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
