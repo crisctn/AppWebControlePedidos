@@ -28,8 +28,13 @@ function atualizarForm() {
 function criarLinhaItem(item = {}) {
   const linha = document.createElement('div');
   linha.className = 'linha-item';
+  // O item como já estava salvo continua valendo, mesmo que o produto tenha mudado ou saído do cadastro.
+  linha.dataset.original = item.descricao || '';
+  linha.dataset.originalId = item.produtoId || '';
+  linha.dataset.produtoId = item.produtoId || '';
+  linha.dataset.valorOriginal = item.valorUnitario ?? '';
   linha.innerHTML = `
-    <input name="item-descricao" class="campo item-descricao" aria-label="Descrição do item" placeholder="Ex: Bolo 2kg Ninho" autocomplete="off">
+    <label class="item-produto">Produto<input name="item-descricao" class="campo item-descricao" list="opcoesProdutos" placeholder="Busque no cadastro" autocomplete="off" enterkeyhint="next"></label>
     <label>Quantidade<input name="item-quantidade" class="campo item-quantidade" type="number" min="1" step="1" inputmode="numeric"></label>
     <label>Valor unitário<input name="item-valor" class="campo item-valor" inputmode="decimal" placeholder="0,00"></label>
     <button type="button" class="btn-item-remover" aria-label="Remover item"><i data-lucide="trash-2"></i></button>
@@ -38,6 +43,12 @@ function criarLinhaItem(item = {}) {
   linha.querySelector('.item-quantidade').value = item.quantidade || 1;
   linha.querySelector('.item-valor').value = item.valorUnitario === 0 ? '0,00' : valorCampo(item.valorUnitario);
   linha.querySelector('.btn-item-remover').onclick = () => { linha.remove(); atualizarForm(); };
+  linha.querySelector('.item-descricao').addEventListener('input', () => escolherProduto(linha));
+  linha.querySelector('.item-descricao').addEventListener('change', e => {
+    // Ao sair do campo, mostra o nome exatamente como está no cadastro.
+    const item = itemDaLinha(linha);
+    if (item) e.target.value = item.descricao;
+  });
   $('linhasItens').append(linha);
   icones(linha);
 }
@@ -50,12 +61,46 @@ function calcularTotalItens() {
   }, 0);
 }
 
+// Produto escolhido na linha: o do cadastro com esse nome, ou o item que o pedido já tinha. null se não houver.
+function itemDaLinha(linha) {
+  const nome = linha.querySelector('.item-descricao').value.trim(), { original, originalId } = linha.dataset;
+  if (original && nome === original) return { produtoId: originalId, descricao: original };
+  const p = produtoPorNome(nome);
+  return p ? { produtoId: p.id, descricao: p.descricao } : null;
+}
+
+// Ao escolher outro produto, o valor unitário passa a ser o preço do cadastro; depois pode ser mudado só neste pedido.
+// Voltar ao item que o pedido já tinha traz de volta o valor dele.
+function escolherProduto(linha) {
+  const item = itemDaLinha(linha), id = item ? item.produtoId : '';
+  if (id === linha.dataset.produtoId) return;
+  linha.dataset.produtoId = id;
+  if (!item) return;
+  const voltou = item.descricao === linha.dataset.original, p = !voltou && produtoPorId(id);
+  const valor = voltou ? Number(linha.dataset.valorOriginal) : p && p.preco;
+  if (voltou || p) linha.querySelector('.item-valor').value = valor ? valorCampo(valor) : '0,00';
+}
+
 function itensDoFormulario() {
-  return [...$('linhasItens').querySelectorAll('.linha-item')].map(linha => ({
-    descricao: linha.querySelector('.item-descricao').value.trim(),
-    quantidade: Number(linha.querySelector('.item-quantidade').value),
-    valorUnitario: centavos(linha.querySelector('.item-valor').value)
+  return [...$('linhasItens').querySelectorAll('.linha-item')].map(linha => {
+    const { produtoId, descricao } = itemDaLinha(linha) || {};
+    return {
+      ...(produtoId && { produtoId }),
+      descricao: descricao || '',
+      quantidade: Number(linha.querySelector('.item-quantidade').value),
+      valorUnitario: centavos(linha.querySelector('.item-valor').value)
+    };
+  });
+}
+
+// Lista do campo de produto e aviso de cadastro vazio; chamada ao abrir o formulário e quando os produtos mudam.
+function atualizarProdutosDoForm() {
+  $('opcoesProdutos').replaceChildren(...produtosAtivos().map(p => {
+    const o = document.createElement('option');
+    o.value = p.descricao; o.label = brl(p.preco);
+    return o;
   }));
+  $('semProdutos').classList.toggle('hidden', produtosAtivos().length > 0);
 }
 
 
@@ -77,7 +122,7 @@ function abrirForm(p) {
   if (p) {
     for (const k of ['nome', 'telefone', 'data', 'hora', 'obs', 'endereco', 'forma']) F(k).value = p[k];
     const itens = Array.isArray(p.itens) ? p.itens : [{ descricao: p.itens || '', quantidade: 1, valorUnitario: p.total }];
-    itens.forEach(criarLinhaItem);
+    itens.forEach(item => criarLinhaItem(item));
     F('telefone').value = mascaraTel(p.telefone);
     F('sinal').value = valorCampo(p.sinal);
     F('dataSinal').value = p.dataSinal || '';
@@ -85,6 +130,7 @@ function abrirForm(p) {
     criarLinhaItem();
     F('data').value = hoje();
   }
+  atualizarProdutosDoForm();
   $('tituloForm').textContent = p ? 'Editar pedido' : 'Novo pedido';
   $('btnExcluir').classList.toggle('hidden', !p);
   $('erro').classList.add('hidden');
@@ -141,7 +187,8 @@ function salvarPedido() {
   if (!v('hora')) return falha('Informe a hora da entrega.', 'hora');
   for (const [i, item] of itens.entries()) {
     const campo = c => linhas[i].querySelector(c);
-    if (!item.descricao) return falha(`Descreva o item ${i + 1}.`, campo('.item-descricao'));
+    if (!campo('.item-descricao').value.trim()) return falha(`Escolha o produto do item ${i + 1}.`, campo('.item-descricao'));
+    if (!item.descricao) return falha(`O item ${i + 1} não está no cadastro de produtos. Escolha um da lista ou cadastre o produto.`, campo('.item-descricao'));
     if (!Number.isInteger(item.quantidade) || item.quantidade < 1) return falha(`Informe a quantidade do item ${i + 1}.`, campo('.item-quantidade'));
     // Em branco é esquecimento; item sem custo precisa do 0 digitado.
     if (!campo('.item-valor').value.trim()) return falha(`Informe o valor do item ${i + 1}. Se for cortesia, digite 0.`, campo('.item-valor'));
@@ -167,7 +214,8 @@ function salvarPedido() {
 $('btnSalvar').onclick = salvarPedido;
 form.addEventListener('submit', e => e.preventDefault());
 form.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); salvarPedido(); }
+  // No campo de produto, o Enter escolhe a sugestão da lista.
+  if (e.key === 'Enter' && e.target.matches('input:not([list])')) { e.preventDefault(); salvarPedido(); }
 });
 
 $('btnExcluir').onclick = async () => {
@@ -187,6 +235,7 @@ $('btnExcluir').onclick = async () => {
 };
 
 $('btnFechar').onclick = fecharForm;
+document.querySelectorAll('[data-abrir-produtos]').forEach(b => b.onclick = abrirProdutos);
 
 modal.addEventListener('cancel', e => { e.preventDefault(); fecharForm(); });
 $('btnNovo').onclick = $('btnNovoTopo').onclick = () => abrirForm();

@@ -9,11 +9,16 @@ function validar(p) {
   if (isNaN(new Date(`${p.data}T${p.hora}`))) return null;
   let itens;
   if (Array.isArray(p.itens)) {
-    itens = p.itens.map(item => ({
-      descricao: txt(item && item.descricao).trim(),
-      quantidade: Math.max(1, Math.round(n(item && item.quantidade))),
-      valorUnitario: n(item && item.valorUnitario)
-    })).filter(item => item.descricao);
+    itens = p.itens.map(item => {
+      const it = {
+        descricao: txt(item && item.descricao).trim(),
+        quantidade: Math.max(1, Math.round(n(item && item.quantidade))),
+        valorUnitario: n(item && item.valorUnitario)
+      };
+      // Produto do cadastro; pedidos anteriores ao cadastro não o têm.
+      const produtoId = txt(item && item.produtoId);
+      return produtoId ? { produtoId, ...it } : it;
+    }).filter(item => item.descricao);
   } else if (txt(p.itens).trim()) {
     itens = [{ descricao: txt(p.itens).trim(), quantidade: 1, valorUnitario: n(p.total) }];
   } else {

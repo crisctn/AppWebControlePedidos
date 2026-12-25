@@ -19,12 +19,20 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - "A receber" não soma orçamentos, que aparecem à parte.
 - Alerta vermelho com a quantidade de pedidos atrasados; toque nele para ir até eles.
 
+### Produtos
+
+- O botão **Produtos**, no topo, abre o cadastro, com busca. Cada produto tem descrição e preço.
+- Não pode haver dois produtos disponíveis com a mesma descrição.
+- Produto não é apagado: desmarque **Disponível para novos pedidos** para tirá-lo da escolha. Os pedidos antigos continuam mostrando o item.
+
 ### Novo pedido
 
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
-- São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item com descrição.
-- Cada item tem quantidade e valor unitário. O total e o restante são calculados automaticamente.
-- O valor unitário é obrigatório. Para um item de cortesia, digite 0.
+- São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item.
+- Cada item é escolhido no cadastro de produtos, com busca pelo nome. O preço vem do cadastro e pode ser mudado só naquele pedido, para desconto ou cortesia (digite 0).
+- O pedido guarda a descrição e o preço do dia: mudar o produto depois não altera pedidos já feitos.
+- Pedidos feitos antes do cadastro de produtos continuam com os itens como estavam.
+- O total e o restante são calculados automaticamente.
 - O sinal não pode ser maior que o total.
 - Ao informar o sinal, é possível registrar a data do pagamento, que aparece no pedido e na mensagem do WhatsApp.
 - Na forma **Entrega**, o endereço é obrigatório.
@@ -48,7 +56,7 @@ Toque no pedido para abrir as opções:
 
 ## Dados e backup
 
-**Com o servidor**, os pedidos ficam em um banco SQLite no Cloudflare D1, e cada aparelho mantém uma cópia:
+**Com o servidor**, os pedidos e os produtos ficam em um banco SQLite no Cloudflare D1, e cada aparelho mantém uma cópia:
 
 - Sem internet, o app abre e funciona normalmente depois do primeiro acesso. As alterações são enviadas quando a conexão volta.
 - O botão no topo mostra a situação (Sincronizado, Sem conexão, quantos falta enviar); toque nele para sincronizar na hora.
@@ -57,7 +65,7 @@ Toque no pedido para abrir as opções:
 
 **Sem o servidor** (arquivo aberto no computador ou GitHub Pages), os pedidos ficam no `localStorage`, **somente naquele navegador e naquele aparelho**. Limpar os dados do navegador apaga os pedidos.
 
-- **Exportar Backup:** gera um arquivo `.json`, que também serve para levar os pedidos a outro aparelho.
+- **Exportar Backup:** gera um arquivo `.json`, com pedidos e produtos, que também serve para levá-los a outro aparelho. Ao restaurar, os produtos do backup são sempre juntados aos existentes.
 - **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo. Ao juntar, pedidos excluídos neste aparelho não voltam; para recuperá-los, use substituir. Com o servidor, o resultado vale para todos os aparelhos.
 
 Exporte backups com frequência.

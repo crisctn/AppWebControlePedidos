@@ -3,6 +3,8 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Para buscas: ignora acentos, maiúsculas e espaços nas pontas.
+const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const brl = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 // Valores guardados em centavos. Aceita "150", "150,50", "150.50", "1.250,00" e "1.250". Retorna NaN se inválido.
 function centavos(txt) {

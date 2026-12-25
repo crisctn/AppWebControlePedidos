@@ -1,10 +1,10 @@
 /* Guarda os arquivos do app para ele abrir sem internet. Os pedidos não passam por aqui. */
 'use strict';
 
-const CACHE = 'confeitaria-app-v1', ESPERA_REDE = 3000;
+const CACHE = 'confeitaria-app-v2', ESPERA_REDE = 3000;
 const ARQUIVOS = ['./', 'css/tailwind.css', 'css/fontes.css', 'css/estilos.css',
   'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'fonts/Fraunces-600.woff2',
-  ...['icones', 'config', 'utilitarios', 'armazenamento', 'telefone', 'interface', 'formulario', 'backup', 'eventos', 'sincronizacao', 'app']
+  ...['icones', 'config', 'utilitarios', 'armazenamento', 'produtos', 'telefone', 'interface', 'formulario', 'backup', 'eventos', 'sincronizacao', 'app']
     .map(nome => `js/${nome}.js`)];
 
 self.addEventListener('install', e => e.waitUntil(

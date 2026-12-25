@@ -2,9 +2,14 @@
 import { autenticado, entrar, sair } from './autenticacao.js';
 import { ErroHttp, json, lerJson } from './http.js';
 import { sincronizar } from './pedidos.js';
+import { sincronizarProdutos } from './produtos.js';
 
 const LIMITE_LOGIN = 2000;
 const LIMITE_SINCRONIZACAO = 1500000;
+
+async function exigirLogin(request, env) {
+  if (!await autenticado(request, env)) throw new ErroHttp(401, 'Entre com a senha para sincronizar.');
+}
 
 const rotas = {
   'GET /api/sessao': async (request, env) => json({ autenticado: await autenticado(request, env) }),
@@ -18,8 +23,13 @@ const rotas = {
     json({ autenticado: false }, { headers: { 'Set-Cookie': await sair(request, env) } }),
 
   'POST /api/sincronizar': async (request, env) => {
-    if (!await autenticado(request, env)) throw new ErroHttp(401, 'Entre com a senha para sincronizar.');
+    await exigirLogin(request, env);
     return json(await sincronizar(env.DB, await lerJson(request, LIMITE_SINCRONIZACAO)));
+  },
+
+  'POST /api/produtos/sincronizar': async (request, env) => {
+    await exigirLogin(request, env);
+    return json(await sincronizarProdutos(env.DB, await lerJson(request, LIMITE_SINCRONIZACAO)));
   }
 };
 

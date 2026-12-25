@@ -2,7 +2,7 @@
 'use strict';
 
 $('btnExportar').onclick = () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({app:'confeitaria', versao:1, exportadoEm:new Date().toISOString(), pedidos}, null, 2)], {type:'application/json'}));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({app:'confeitaria', versao:2, exportadoEm:new Date().toISOString(), pedidos, produtos}, null, 2)], {type:'application/json'}));
   const a = document.createElement('a'); a.href = url; a.download = `backup-pedidos-${hoje()}.json`;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
   try { localStorage.setItem(CHAVE_BKP, hoje()); } catch {}
@@ -11,12 +11,14 @@ $('btnExportar').onclick = () => {
 $('btnRestaurar').onclick = () => $('arquivo').click();
 $('arquivo').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  let novos;
+  let novos, novosProdutos;
   try {
     const j = JSON.parse(await f.text());
     const arr = Array.isArray(j) ? j : j.pedidos;
     novos = arr.map(validar);
-    if (novos.some(p => !p)) throw 0;
+    // Backups anteriores ao cadastro de produtos não têm a lista.
+    novosProdutos = Array.isArray(j.produtos) ? j.produtos.map(validarProduto) : [];
+    if (novos.some(p => !p) || novosProdutos.some(p => !p)) throw 0;
   } catch { return toast('Arquivo inválido. Nada foi alterado.'); }
   let modo = 'juntar';
   if (pedidos.length) modo = await perguntar(`O backup tem ${novos.length} pedido(s) e este aparelho tem ${pedidos.length}. Como restaurar?${sincronizacaoAtiva() ? ' O resultado vale para todos os aparelhos.' : ''}`,
@@ -39,6 +41,12 @@ $('arquivo').onchange = async e => {
   pedidos = [...mapa.values()];
   const ok = salvar(); render();
   if (!ok) return;
+  // Produtos não são excluídos: em qualquer modo, o backup só acrescenta ou atualiza, valendo a versão mais recente.
+  for (const p of novosProdutos) {
+    const atual = produtoPorId(p.id);
+    if (!atual) produtos.push(p); else if (p.atualizado > atual.atualizado) Object.assign(atual, p);
+  }
+  if (novosProdutos.length) { salvarProdutos(); produtosMudaram(); }
   for (const id of mapa.keys()) excluidos.delete(id);
   for (const p of removidos) excluidos.set(p.id, novaVersao(p.atualizado));
   gravarExcluidos(excluidos);

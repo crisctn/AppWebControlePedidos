@@ -139,3 +139,47 @@ test('publica o app, mas não o resto do repositório', async () => {
   for (const arquivo of ['README.md', '.git/config', 'servidor/wrangler.jsonc', 'servidor/src/index.js', '.assetsignore'])
     assert.equal((await servidor.fetch(`${ORIGEM}/${arquivo}`)).status, 404, arquivo);
 });
+
+const produto = (id, atualizado, mudancas) => ({ id, atualizado, descricao: 'Bolo 2kg Ninho', preco: 12000, ativo: true, ...mudancas });
+async function sincronizarProdutos(cookie, desde, ...alteracoes) {
+  const r = await chamar('produtos/sincronizar', { cookie, corpo: { desde, alteracoes } });
+  assert.equal(r.status, 200);
+  return r.json();
+}
+
+test('sem login não sincroniza produtos', async () => {
+  const r = await chamar('produtos/sincronizar', { corpo: { desde: 0, alteracoes: [] } });
+  assert.equal(r.status, 401);
+});
+
+test('produto de um aparelho chega igual ao outro e vale a alteração mais recente', async () => {
+  const cookie = cookieDe(await entrar());
+  await sincronizarProdutos(cookie, 0, produto('a', 2000, { preco: 15000 }), produto('b', 1000, { ativo: false }));
+  const r = await sincronizarProdutos(cookie, 0, produto('a', 1000));
+  assert.deepEqual(r.produtos, [produto('a', 2000, { preco: 15000 }), produto('b', 1000, { ativo: false })]);
+  assert.deepEqual((await sincronizarProdutos(cookie, r.revisao)).produtos, []);
+});
+
+test('produto inválido é recusado sem impedir os demais', async () => {
+  const cookie = cookieDe(await entrar());
+  const r = await sincronizarProdutos(cookie, 0, produto('sem-nome', 1000, { descricao: ' ' }), produto('preco', 1000, { preco: -1 }),
+    produto('ativo', 1000, { ativo: 1 }), produto('bom', 1000, { descricao: '  Brigadeiro  ' }));
+  assert.deepEqual(r.recusados, ['sem-nome', 'preco', 'ativo']);
+  assert.deepEqual(r.produtos.map(p => [p.id, p.descricao]), [['bom', 'Brigadeiro']]);
+});
+
+test('produtos e pedidos têm revisões independentes', async () => {
+  const cookie = cookieDe(await entrar());
+  await sincronizar(cookie, 0, pedido('a', 1000), pedido('b', 1000));
+  const r = await sincronizarProdutos(cookie, 0, produto('p', 1000));
+  assert.equal(r.revisao, 1);
+  assert.equal((await sincronizar(cookie, 0)).pedidos.length, 2);
+});
+
+test('item do pedido guarda o produto escolhido; pedido antigo sem produto continua valendo', async () => {
+  const cookie = cookieDe(await entrar());
+  const itens = [{ produtoId: 'p1', descricao: 'Bolo', quantidade: 1, valorUnitario: 5000 }, { descricao: 'Vela', quantidade: 2, valorUnitario: 0 }];
+  const r = await sincronizar(cookie, 0, pedido('a', 1000, { itens, total: 5000 }), pedido('ruim', 1000, { itens: [{ ...itens[0], produtoId: '' }] }));
+  assert.deepEqual(r.recusados, ['ruim']);
+  assert.deepEqual(r.pedidos[0].itens, itens);
+});
