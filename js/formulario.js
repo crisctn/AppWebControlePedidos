@@ -66,7 +66,7 @@ function itemDaLinha(linha) {
   const nome = linha.querySelector('.item-descricao').value.trim(), { original, originalId } = linha.dataset;
   if (original && nome === original) return { produtoId: originalId, descricao: original };
   const p = produtoPorNome(nome);
-  return p ? { produtoId: p.id, descricao: p.descricao } : null;
+  return p ? { produtoId: p.produto.id, descricao: p.nome } : null;
 }
 
 // Ao escolher outro produto, o valor unitário passa a ser o preço do cadastro; depois pode ser mudado só neste pedido.
@@ -95,11 +95,7 @@ function itensDoFormulario() {
 
 // Lista do campo de produto e aviso de cadastro vazio; chamada ao abrir o formulário e quando os produtos mudam.
 function atualizarProdutosDoForm() {
-  $('opcoesProdutos').replaceChildren(...produtosAtivos().map(p => {
-    const o = document.createElement('option');
-    o.value = p.descricao; o.label = brl(p.preco);
-    return o;
-  }));
+  $('opcoesProdutos').replaceChildren(...produtosParaPedido().map(p => new Option(brl(p.produto.preco), p.nome)));
   $('semProdutos').classList.toggle('hidden', produtosAtivos().length > 0);
 }
 

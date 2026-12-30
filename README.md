@@ -21,8 +21,9 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 
 ### Produtos
 
-- O botão **Produtos**, no topo, abre o cadastro, com busca. Cada produto tem descrição e preço.
-- Não pode haver dois produtos disponíveis com a mesma descrição.
+- O botão **Produtos**, no topo, abre o cadastro, com busca. Cada produto tem nome, preço e, se quiser, categoria, tamanho e descrição. A lista é separada por categoria.
+- No pedido e na mensagem ao cliente, o produto aparece com o tamanho, como “Sequilho de cebola 500 g”. O tamanho “Unidade” não aparece, e a descrição só entra quando dois produtos têm o mesmo nome e tamanho.
+- Não pode haver dois produtos disponíveis com o mesmo nome, tamanho e descrição.
 - Produto não é apagado: desmarque **Disponível para novos pedidos** para tirá-lo da escolha. Os pedidos antigos continuam mostrando o item.
 
 ### Novo pedido
@@ -30,7 +31,7 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
 - São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item.
 - Cada item é escolhido no cadastro de produtos, com busca pelo nome. O preço vem do cadastro e pode ser mudado só naquele pedido, para desconto ou cortesia (digite 0).
-- O pedido guarda a descrição e o preço do dia: mudar o produto depois não altera pedidos já feitos.
+- O pedido guarda o nome e o preço do dia: mudar o produto depois não altera pedidos já feitos.
 - Pedidos feitos antes do cadastro de produtos continuam com os itens como estavam.
 - O total e o restante são calculados automaticamente.
 - O sinal não pode ser maior que o total.

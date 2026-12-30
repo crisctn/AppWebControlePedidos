@@ -141,7 +141,8 @@ test('publica o app, mas não o resto do repositório', async () => {
     assert.equal((await servidor.fetch(`${ORIGEM}/${arquivo}`)).status, 404, arquivo);
 });
 
-const produto = (id, atualizado, mudancas) => ({ id, atualizado, descricao: 'Bolo 2kg Ninho', preco: 12000, ativo: true, ...mudancas });
+const produto = (id, atualizado, mudancas) => ({ id, atualizado, descricao: 'Bolo Ninho', categoria: 'Bolos', tamanho: '2 kg', detalhes: 'Recheio de leite Ninho',
+  preco: 12000, ativo: true, ...mudancas });
 async function sincronizarProdutos(cookie, desde, ...alteracoes) {
   const r = await chamar('produtos/sincronizar', { cookie, corpo: { desde, alteracoes } });
   assert.equal(r.status, 200);
@@ -164,9 +165,17 @@ test('produto de um aparelho chega igual ao outro e vale a alteração mais rece
 test('produto inválido é recusado sem impedir os demais', async () => {
   const cookie = cookieDe(await entrar());
   const r = await sincronizarProdutos(cookie, 0, produto('sem-nome', 1000, { descricao: ' ' }), produto('preco', 1000, { preco: -1 }),
-    produto('ativo', 1000, { ativo: 1 }), produto('bom', 1000, { descricao: '  Brigadeiro  ' }));
-  assert.deepEqual(r.recusados, ['sem-nome', 'preco', 'ativo']);
+    produto('ativo', 1000, { ativo: 1 }), produto('tamanho', 1000, { tamanho: 'x'.repeat(41) }), produto('bom', 1000, { descricao: '  Brigadeiro  ' }));
+  assert.deepEqual(r.recusados, ['sem-nome', 'preco', 'ativo', 'tamanho']);
   assert.deepEqual(r.produtos.map(p => [p.id, p.descricao]), [['bom', 'Brigadeiro']]);
+});
+
+test('aparelho com o app anterior altera o preço sem apagar categoria, tamanho e descrição', async () => {
+  const cookie = cookieDe(await entrar());
+  await sincronizarProdutos(cookie, 0, produto('a', 1000));
+  const antigo = (id, atualizado) => ({ id, atualizado, descricao: 'Bolo Ninho', preco: 13000, ativo: true });
+  const r = await sincronizarProdutos(cookie, 0, antigo('a', 2000), antigo('novo', 1000));
+  assert.deepEqual(r.produtos, [produto('a', 2000, { preco: 13000 }), produto('novo', 1000, { preco: 13000, categoria: '', tamanho: '', detalhes: '' })]);
 });
 
 test('produtos e pedidos têm revisões independentes', async () => {

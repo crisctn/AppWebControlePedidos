@@ -157,7 +157,10 @@ header .btn svg{padding:0;background:none}
 .produto{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;min-height:3.5rem;padding:.625rem .875rem;text-align:left}
 .produto:hover{background:var(--suave-fundo)}
 .produto:focus-visible{outline:3px solid var(--primario);outline-offset:-3px}
-.produto-nome{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.produto-texto{min-width:0;overflow-wrap:anywhere}
+.produto-nome{font-weight:700}
+.produto-tamanho{color:var(--suave)}
+.produto-detalhes{display:block;margin-top:.125rem;font-size:.8125rem;line-height:1.15rem;color:var(--suave)}
 .produto-preco{flex-shrink:0;color:var(--primario);font-weight:700;font-variant-numeric:tabular-nums}
 .produto.inativo .produto-nome,.produto.inativo .produto-preco{color:var(--suave);font-weight:400}
 .interruptor{display:flex;align-items:center;gap:.75rem;min-height:3rem;font-weight:600;cursor:pointer}

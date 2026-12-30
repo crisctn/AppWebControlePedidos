@@ -144,8 +144,14 @@
 <dialog id="edicaoProduto" class="caixa">
   <form id="formProduto" class="grid gap-3" novalidate>
     <h2 id="tituloProduto" class="text-lg font-bold">Novo produto</h2>
-    <label class="bloco">Descrição *<input name="descricao" class="campo" maxlength="200" autocomplete="off" placeholder="Ex: Bolo 2kg Ninho"></label>
-    <label class="bloco">Preço (R$) *<input name="preco" class="campo" inputmode="decimal" placeholder="0,00"></label>
+    <label class="bloco">Categoria<input name="categoria" class="campo" maxlength="60" list="opcoesCategorias" autocomplete="off" placeholder="Ex: Bolos"></label>
+    <datalist id="opcoesCategorias"></datalist>
+    <label class="bloco">Produto *<input name="descricao" class="campo" maxlength="200" autocomplete="off" placeholder="Ex: Bolo de Ninho"></label>
+    <label class="bloco">Descrição<textarea name="detalhes" rows="2" class="campo" maxlength="500" placeholder="Ex: cobertura, recheios"></textarea></label>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="bloco min-w-0">Tamanho<input name="tamanho" class="campo" maxlength="40" autocomplete="off" placeholder="Ex: 22 cm"></label>
+      <label class="bloco min-w-0">Preço (R$) *<input name="preco" class="campo" inputmode="decimal" placeholder="0,00"></label>
+    </div>
     <label id="blocoAtivo" class="interruptor"><input type="checkbox" name="ativo"><span>Disponível para novos pedidos</span></label>
     <p id="erroProduto" role="alert" class="hidden font-semibold text-red-700"></p>
     <button type="button" id="btnSalvarProduto" class="btn bg-terra text-white">Salvar produto</button>
