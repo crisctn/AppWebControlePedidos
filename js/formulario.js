@@ -26,6 +26,7 @@ function atualizarForm() {
   mostrarClienteDoForm();
 }
 
+let numeroDaLinha = 0;
 function criarLinhaItem(item = {}) {
   const linha = document.createElement('div');
   linha.className = 'linha-item';
@@ -34,8 +35,13 @@ function criarLinhaItem(item = {}) {
   linha.dataset.originalId = item.produtoId || '';
   linha.dataset.produtoId = item.produtoId || '';
   linha.dataset.valorOriginal = item.valorUnitario ?? '';
+  // Categoria pedida pela pessoa; com um produto escolhido, o campo mostra a categoria dele.
+  linha.dataset.categoria = '';
+  const lista = `opcoesProdutos${++numeroDaLinha}`;
   linha.innerHTML = `
-    <label class="item-produto">Produto<input name="item-descricao" class="campo item-descricao" list="opcoesProdutos" placeholder="Busque no cadastro" autocomplete="off" enterkeyhint="next"></label>
+    <label class="item-produto bloco-categoria">Categoria<select class="campo item-categoria"></select></label>
+    <label class="item-produto">Produto<input name="item-descricao" class="campo item-descricao" list="${lista}" placeholder="Busque no cadastro" autocomplete="off" enterkeyhint="next"></label>
+    <datalist id="${lista}"></datalist>
     <label>Quantidade<input name="item-quantidade" class="campo item-quantidade" type="number" min="1" step="1" inputmode="numeric"></label>
     <label>Valor unitário<input name="item-valor" class="campo item-valor" inputmode="decimal" placeholder="0,00"></label>
     <button type="button" class="btn-item-remover" aria-label="Remover item"><i data-lucide="trash-2"></i></button>
@@ -44,12 +50,14 @@ function criarLinhaItem(item = {}) {
   linha.querySelector('.item-quantidade').value = item.quantidade || 1;
   linha.querySelector('.item-valor').value = item.valorUnitario === 0 ? '0,00' : valorCampo(item.valorUnitario);
   linha.querySelector('.btn-item-remover').onclick = () => { linha.remove(); atualizarForm(); };
+  linha.querySelector('.item-categoria').onchange = () => escolherCategoria(linha);
   linha.querySelector('.item-descricao').addEventListener('input', () => escolherProduto(linha));
   linha.querySelector('.item-descricao').addEventListener('change', e => {
     // Ao sair do campo, mostra o nome exatamente como está no cadastro.
     const item = itemDaLinha(linha);
     if (item) e.target.value = item.descricao;
   });
+  atualizarProdutosDaLinha(linha);
   $('linhasItens').append(linha);
   icones(linha);
 }
@@ -76,10 +84,52 @@ function escolherProduto(linha) {
   const item = itemDaLinha(linha), id = item ? item.produtoId : '';
   if (id === linha.dataset.produtoId) return;
   linha.dataset.produtoId = id;
+  mostrarCategoria(linha);
   if (!item) return;
   const voltou = item.descricao === linha.dataset.original, p = !voltou && produtoPorId(id);
   const valor = voltou ? Number(linha.dataset.valorOriginal) : p && p.preco;
   if (voltou || p) linha.querySelector('.item-valor').value = valor ? valorCampo(valor) : '0,00';
+}
+
+// Um valor com espaço na frente nunca coincide com uma categoria do cadastro.
+const SEM_CATEGORIA = ' sem';
+const categoriaDoProduto = p => p.categoria || SEM_CATEGORIA;
+
+function atualizarProdutosDaLinha(linha) {
+  const ativos = produtosAtivos(), existentes = categorias(ativos);
+  linha.querySelector('.item-categoria').replaceChildren(
+    new Option('Todas as categorias', ''),
+    ...existentes.map(c => new Option(c, c)),
+    ...(ativos.some(p => !p.categoria) ? [new Option('Sem categoria', SEM_CATEGORIA)] : []));
+  linha.querySelector('.bloco-categoria').classList.toggle('hidden', !existentes.length);
+  mostrarCategoria(linha);
+}
+
+// Mostra a categoria do produto escolhido ou, sem produto, a que a pessoa pediu.
+function mostrarCategoria(linha) {
+  const campo = linha.querySelector('.item-categoria'), p = produtoPorId(linha.dataset.produtoId);
+  campo.value = p ? categoriaDoProduto(p) : linha.dataset.categoria;
+  // A categoria pode ter saído do cadastro.
+  if (campo.selectedIndex < 0) campo.value = '';
+  filtrarProdutos(linha);
+}
+
+function filtrarProdutos(linha) {
+  const categoria = linha.querySelector('.item-categoria').value;
+  linha.querySelector('datalist').replaceChildren(...produtosParaPedido()
+    .filter(p => !categoria || categoriaDoProduto(p.produto) === categoria)
+    .map(p => new Option(brl(p.produto.preco), p.nome)));
+}
+
+// Trocar a categoria limpa o produto que não é dela, junto com o valor que veio dele.
+function escolherCategoria(linha) {
+  const categoria = linha.dataset.categoria = linha.querySelector('.item-categoria').value;
+  const nome = linha.querySelector('.item-descricao'), p = produtoPorId(linha.dataset.produtoId);
+  if (categoria && nome.value && (!p || categoriaDoProduto(p) !== categoria)) {
+    nome.value = linha.querySelector('.item-valor').value = linha.dataset.produtoId = '';
+  }
+  filtrarProdutos(linha);
+  atualizarForm();
 }
 
 function itensDoFormulario() {
@@ -94,9 +144,9 @@ function itensDoFormulario() {
   });
 }
 
-// Lista do campo de produto e aviso de cadastro vazio; chamada ao abrir o formulário e quando os produtos mudam.
+// Categorias e produtos de cada item e aviso de cadastro vazio; chamada ao abrir o formulário e quando os produtos mudam.
 function atualizarProdutosDoForm() {
-  $('opcoesProdutos').replaceChildren(...produtosParaPedido().map(p => new Option(brl(p.produto.preco), p.nome)));
+  for (const linha of $('linhasItens').children) atualizarProdutosDaLinha(linha);
   $('semProdutos').classList.toggle('hidden', produtosAtivos().length > 0);
 }
 
@@ -195,7 +245,7 @@ form.addEventListener('input', e => {
 $('btnAddItem').onclick = () => {
   criarLinhaItem();
   atualizarForm();
-  $('linhasItens').lastElementChild.querySelector('.item-descricao').focus();
+  $('linhasItens').lastElementChild.querySelector('.bloco-categoria:not(.hidden) .item-categoria, .item-descricao').focus();
 };
 form.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => {
   F('data').value = b.dataset.dia === '1' ? amanha() : hoje();

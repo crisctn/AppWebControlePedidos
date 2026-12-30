@@ -40,6 +40,7 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - Cliente que não está no cadastro também pode ser digitado; **Salvar no cadastro de clientes** o guarda sem sair do pedido.
 - O pedido guarda o nome e o telefone do dia: mudar o cliente depois não altera pedidos já feitos.
 - Cada item é escolhido no cadastro de produtos, com busca pelo nome. O preço vem do cadastro e pode ser mudado só naquele pedido, para desconto ou cortesia (digite 0).
+- Em cada item, o campo **Categoria** filtra a lista de produtos. Quem busca direto pelo nome não precisa preenchê-lo: ao escolher o produto, a categoria dele aparece. Trocar a categoria limpa o produto que não é dela.
 - O pedido guarda o nome e o preço do dia: mudar o produto depois não altera pedidos já feitos.
 - Pedidos feitos antes do cadastro de produtos continuam com os itens como estavam.
 - O total e o restante são calculados automaticamente.
