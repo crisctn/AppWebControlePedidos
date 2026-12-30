@@ -4,6 +4,7 @@
 window.addEventListener('storage', e => {
   if (e.key === CHAVE) { pedidos = carregar(); render(); }
   if (e.key === CHAVE_PRODUTOS) { produtos = carregarProdutos(); produtosMudaram(); }
+  if (e.key === CHAVE_CLIENTES) { clientes = carregarClientes(); clientesMudaram(); }
 });
 // Atualiza as etiquetas de urgência sem fechar um seletor que esteja em uso.
 const renderSeLivre = () => { if (!document.hidden && !document.activeElement?.matches('select') && !document.querySelector('dialog[open]')) render(); };

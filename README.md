@@ -26,6 +26,12 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 - Não pode haver dois produtos disponíveis com o mesmo nome, tamanho e descrição.
 - Produto não é apagado: desmarque **Disponível para novos pedidos** para tirá-lo da escolha. Os pedidos antigos continuam mostrando o item.
 
+### Clientes
+
+- O botão **Clientes**, no topo, abre o cadastro, com busca por nome ou telefone. Cada cliente tem nome, telefone e observação; nome e telefone são obrigatórios.
+- Não pode haver dois clientes com o mesmo nome e telefone.
+- Excluir um cliente apaga os dados dele do cadastro em todos os aparelhos. Os pedidos dele não mudam.
+
 ### Novo pedido
 
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
@@ -57,7 +63,7 @@ Toque no pedido para abrir as opções:
 
 ## Dados e backup
 
-**Com o servidor**, os pedidos e os produtos ficam em um banco SQLite no Cloudflare D1, e cada aparelho mantém uma cópia:
+**Com o servidor**, os pedidos, os produtos e os clientes ficam em um banco SQLite no Cloudflare D1, e cada aparelho mantém uma cópia:
 
 - Sem internet, o app abre e funciona normalmente depois do primeiro acesso. As alterações são enviadas quando a conexão volta.
 - O botão no topo mostra a situação (Sincronizado, Sem conexão, quantos falta enviar); toque nele para sincronizar na hora.
@@ -66,7 +72,7 @@ Toque no pedido para abrir as opções:
 
 **Sem o servidor** (arquivo aberto no computador ou GitHub Pages), os pedidos ficam no `localStorage`, **somente naquele navegador e naquele aparelho**. Limpar os dados do navegador apaga os pedidos.
 
-- **Exportar Backup:** gera um arquivo `.json`, com pedidos e produtos, que também serve para levá-los a outro aparelho. Ao restaurar, os produtos do backup são sempre juntados aos existentes.
+- **Exportar Backup:** gera um arquivo `.json`, com pedidos, produtos e clientes, que também serve para levá-los a outro aparelho. Ao restaurar, os produtos e clientes do backup são sempre juntados aos existentes.
 - **Restaurar Backup:** permite juntar com os pedidos existentes (vale a versão mais recente de cada um) ou substituir tudo. Ao juntar, pedidos excluídos neste aparelho não voltam; para recuperá-los, use substituir. Com o servidor, o resultado vale para todos os aparelhos.
 
 Exporte backups com frequência.
@@ -118,8 +124,9 @@ O D1 permite voltar o banco a um momento dos últimos 7 dias no plano gratuito, 
 | `js/armazenamento.js` | Validação e gravação dos pedidos |
 | `js/interface.js` | Agenda, resumo e avisos |
 | `js/formulario.js` | Cadastro e edição |
+| `js/produtos.js`, `js/clientes.js` | Cadastros de produtos e de clientes |
 | `js/telefone.js` | Máscara de telefone e mensagem do WhatsApp |
-| `js/sincronizacao.js` | Troca de pedidos com o servidor, entrar e sair |
+| `js/sincronizacao.js` | Troca de pedidos e cadastros com o servidor, entrar e sair |
 | `sw.js` | Abre o app sem internet |
 | `servidor/` | API (Cloudflare Worker), tabelas do banco e testes |
 | `_headers`, `.assetsignore` | Segurança e arquivos publicados no Cloudflare |

@@ -100,11 +100,7 @@ function atualizarProdutosDoForm() {
 }
 
 
-F('telefone').addEventListener('input', e => {
-  const el = e.target, fim = el.selectionStart === el.value.length;
-  el.value = mascaraTel(el.value);
-  if (fim) el.setSelectionRange(el.value.length, el.value.length);
-});
+aplicarMascaraTel(F('telefone'));
 
 let inicial = '', versaoAberta;
 const retrato = () => JSON.stringify([...new FormData(form)]);

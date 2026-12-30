@@ -5,6 +5,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Para buscas: ignora acentos, maiúsculas e espaços nas pontas.
 const semAcento = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+// Busca por nome ou, quando só há números, por telefone; serve para pedidos e clientes.
+function combinaBusca({ nome, telefone }, busca) {
+  const q = semAcento(busca), digitos = /^[\d\s()+-]+$/.test(q) ? q.replace(/\D/g, '') : '';
+  return semAcento(nome).includes(q) || (digitos !== '' && telefone.replace(/\D/g, '').includes(digitos));
+}
 const brl = c => (c / 100).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 // Valores guardados em centavos. Aceita "150", "150,50", "150.50", "1.250,00" e "1.250". Retorna NaN se inválido.
 function centavos(txt) {

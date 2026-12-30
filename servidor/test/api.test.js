@@ -193,3 +193,40 @@ test('item do pedido guarda o produto escolhido; pedido antigo sem produto conti
   assert.deepEqual(r.recusados, ['ruim']);
   assert.deepEqual(r.pedidos[0].itens, itens);
 });
+
+const cliente = (id, atualizado, mudancas) => ({ id, atualizado, nome: 'Ana', telefone: '(71) 99999-9999', obs: 'Alergia a nozes', excluido: false, ...mudancas });
+async function sincronizarClientes(cookie, desde, ...alteracoes) {
+  const r = await chamar('clientes/sincronizar', { cookie, corpo: { desde, alteracoes } });
+  assert.equal(r.status, 200);
+  return r.json();
+}
+
+test('sem login não sincroniza clientes', async () => {
+  const r = await chamar('clientes/sincronizar', { corpo: { desde: 0, alteracoes: [] } });
+  assert.equal(r.status, 401);
+});
+
+test('cliente de um aparelho chega igual ao outro e vale a alteração mais recente', async () => {
+  const cookie = cookieDe(await entrar());
+  await sincronizarClientes(cookie, 0, cliente('a', 2000, { obs: 'Nova' }), cliente('b', 1000, { obs: '' }));
+  const r = await sincronizarClientes(cookie, 0, cliente('a', 1000));
+  assert.deepEqual(r.clientes, [cliente('a', 2000, { obs: 'Nova' }), cliente('b', 1000, { obs: '' })]);
+  assert.deepEqual((await sincronizarClientes(cookie, r.revisao)).clientes, []);
+});
+
+test('cliente inválido é recusado sem impedir os demais', async () => {
+  const cookie = cookieDe(await entrar());
+  const r = await sincronizarClientes(cookie, 0, cliente('sem-nome', 1000, { nome: ' ' }), cliente('telefone', 1000, { telefone: 71 }), cliente('sem-telefone', 1000, { telefone: ' ' }),
+    cliente('obs', 1000, { obs: 'x'.repeat(501) }), cliente('bom', 1000, { nome: '  Bia  ' }));
+  assert.deepEqual(r.recusados, ['sem-nome', 'telefone', 'sem-telefone', 'obs']);
+  assert.deepEqual(r.clientes.map(c => [c.id, c.nome]), [['bom', 'Bia']]);
+});
+
+test('excluir cliente apaga os dados pessoais e chega aos outros aparelhos', async () => {
+  const cookie = cookieDe(await entrar()), apagado = cliente('a', 2000, { nome: '', telefone: '', obs: '', excluido: true });
+  const { revisao } = await sincronizarClientes(cookie, 0, cliente('a', 1000));
+  await sincronizarClientes(cookie, revisao, cliente('a', 2000, { excluido: true }));
+  assert.deepEqual((await sincronizarClientes(cookie, revisao)).clientes, [apagado]);
+  const linha = await (await banco()).prepare('SELECT nome, telefone, obs FROM clientes').first();
+  assert.deepEqual(linha, { nome: '', telefone: '', obs: '' });
+});

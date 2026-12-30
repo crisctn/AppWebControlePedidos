@@ -1,5 +1,6 @@
 /* API do app: login e sincronização. Os arquivos do app são servidos pelo próprio Cloudflare. */
 import { autenticado, entrar, sair } from './autenticacao.js';
+import { sincronizarClientes } from './clientes.js';
 import { ErroHttp, json, lerJson } from './http.js';
 import { sincronizar } from './pedidos.js';
 import { sincronizarProdutos } from './produtos.js';
@@ -30,6 +31,11 @@ const rotas = {
   'POST /api/produtos/sincronizar': async (request, env) => {
     await exigirLogin(request, env);
     return json(await sincronizarProdutos(env.DB, await lerJson(request, LIMITE_SINCRONIZACAO)));
+  },
+
+  'POST /api/clientes/sincronizar': async (request, env) => {
+    await exigirLogin(request, env);
+    return json(await sincronizarClientes(env.DB, await lerJson(request, LIMITE_SINCRONIZACAO)));
   }
 };
 

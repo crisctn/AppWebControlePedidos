@@ -19,7 +19,8 @@
       <p id="hojeTexto" class="text-sm text-rose-100"></p>
     </div>
     <button type="button" id="btnSinc" class="hidden" aria-live="polite"></button>
-    <button type="button" id="btnProdutos" class="btn" aria-label="Produtos"><i data-lucide="package"></i><span>Produtos</span></button>
+    <button type="button" id="btnClientes" class="btn btn-topo" aria-label="Clientes"><i data-lucide="users"></i><span>Clientes</span></button>
+    <button type="button" id="btnProdutos" class="btn btn-topo" aria-label="Produtos"><i data-lucide="package"></i><span>Produtos</span></button>
     <button id="btnNovoTopo" class="hidden sm:flex btn bg-white text-terra"><i data-lucide="plus"></i>Novo pedido</button>
   </div>
 </header>
@@ -159,6 +160,40 @@
   </form>
 </dialog>
 
+<dialog id="telaClientes" class="tela">
+  <div class="flex flex-col h-full max-h-[inherit]">
+    <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-2">
+      <h2 class="text-lg font-bold">Clientes</h2>
+      <button type="button" id="btnFecharClientes" class="btn btn-leve !px-3" aria-label="Fechar"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
+      <label class="relative block">
+        <span class="sr-only">Buscar cliente por nome ou telefone</span>
+        <i data-lucide="search" class="absolute left-3 top-3.5 text-suave pointer-events-none"></i>
+        <input id="buscaClientes" type="search" class="campo pl-11" placeholder="Buscar por nome ou telefone" autocomplete="off">
+      </label>
+      <div id="listaClientes"></div>
+      <p id="vazioClientes" class="vazio hidden"></p>
+    </div>
+    <div class="border-t border-borda p-3">
+      <button type="button" id="btnNovoCliente" class="btn bg-terra text-white w-full text-lg"><i data-lucide="plus"></i>Novo cliente</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="edicaoCliente" class="caixa">
+  <form id="formCliente" class="grid gap-3" novalidate>
+    <h2 id="tituloCliente" class="text-lg font-bold">Novo cliente</h2>
+    <label class="bloco">Nome do cliente *<input name="nome" class="campo" maxlength="120" autocomplete="off"></label>
+    <label class="bloco">Telefone *<input name="telefone" type="tel" inputmode="tel" class="campo" maxlength="20" autocomplete="off" placeholder="(71) 99999-9999"></label>
+    <label class="bloco">Observação<textarea name="obs" rows="3" class="campo" maxlength="500" placeholder="Ex: alergias, preferências"></textarea></label>
+    <p id="erroCliente" role="alert" class="hidden font-semibold text-red-700"></p>
+    <button type="button" id="btnSalvarCliente" class="btn bg-terra text-white">Salvar cliente</button>
+    <button type="button" id="btnExcluirCliente" class="btn btn-leve !text-red-700">Excluir cliente</button>
+    <button type="button" id="btnCancelarCliente" class="btn btn-leve">Cancelar</button>
+  </form>
+</dialog>
+
 <dialog id="pergunta" class="caixa">
   <p id="perguntaTexto" class="mb-4 text-lg"></p>
   <div id="perguntaBotoes" class="grid gap-2"></div>
@@ -183,6 +218,7 @@
 <script src="js/armazenamento.js"></script>
 <script src="js/produtos.js"></script>
 <script src="js/telefone.js"></script>
+<script src="js/clientes.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/formulario.js"></script>
 <script src="js/backup.js"></script>

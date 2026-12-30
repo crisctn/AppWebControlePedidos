@@ -10,6 +10,14 @@ function mascaraTel(v) {
   return '(' + d.slice(0, 2) + ') ' + (d.length > corte ? d.slice(2, corte) + '-' + d.slice(corte) : num);
 }
 
+function aplicarMascaraTel(campo) {
+  campo.addEventListener('input', () => {
+    const fim = campo.selectionStart === campo.value.length;
+    campo.value = mascaraTel(campo.value);
+    if (fim) campo.setSelectionRange(campo.value.length, campo.value.length);
+  });
+}
+
 function numeroWa(tel) {
   let d = tel.replace(/\D/g, '');
   if (tel.trim().startsWith('+')) return d;

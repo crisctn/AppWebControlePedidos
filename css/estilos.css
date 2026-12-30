@@ -24,11 +24,17 @@ header .btn svg{padding:0;background:none}
 #btnSinc.hidden{display:none}
 #btnSinc[data-situacao=entrar],#btnSinc[data-situacao=erro],#btnSinc[data-situacao=offline]{background:#fff;color:var(--primario);font-weight:700}
 #btnSinc:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#btnProdutos{min-height:2.5rem;flex-shrink:0;gap:.375rem;padding:.25rem .625rem;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-size:.875rem}
-#btnProdutos:hover{background:rgba(255,255,255,.14)}
-#btnProdutos:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#btnProdutos span{display:none}
-@media(min-width:640px){#btnProdutos span{display:inline}}
+.btn-topo{min-height:2.5rem;flex-shrink:0;gap:.375rem;padding:.25rem .625rem;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-size:.875rem}
+.btn-topo:hover{background:rgba(255,255,255,.14)}
+.btn-topo:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Em telas estreitas os botões ficam em uma segunda linha, para o nome e a data caberem inteiros. */
+@media(max-width:899px){
+  header .mx-auto{flex-wrap:wrap;gap:.5rem .75rem}
+  header h1{white-space:nowrap}
+  header .mx-auto>div{flex-basis:calc(100% - 4.25rem)}
+  header .btn,#btnSinc{flex:1 1 auto;max-width:none}
+}
+@media(max-width:379px){.btn-topo svg{display:none}}
 
 /* Controles */
 .btn{min-height:3rem;border-radius:999px;transition:transform .15s ease,background-color .15s ease}
@@ -148,7 +154,7 @@ header .btn svg{padding:0;background:none}
 .sem-produtos{display:grid;gap:.625rem;margin-bottom:.625rem;padding:.875rem;border:1px dashed var(--contorno);border-radius:16px;color:var(--suave)}
 .sem-produtos.hidden{display:none}
 
-/* Cadastro de produtos: uma lista contínua, para não se confundir com os cartões de pedido */
+/* Cadastros de produtos e clientes: uma lista contínua, para não se confundir com os cartões de pedido */
 .grupo-produtos+.grupo-produtos{margin-top:1.25rem}
 .grupo-produtos h3{display:flex;justify-content:space-between;align-items:baseline;padding:0 .25rem .375rem;font:600 1.125rem/1.5rem Fraunces,Georgia,serif}
 .grupo-produtos h3 small{font:400 .8125rem Atkinson,sans-serif;color:var(--suave)}
@@ -160,6 +166,7 @@ header .btn svg{padding:0;background:none}
 .produto-texto{min-width:0;overflow-wrap:anywhere}
 .produto-nome{font-weight:700}
 .produto-tamanho{color:var(--suave)}
+.cliente-telefone{display:block;font-variant-numeric:tabular-nums}
 .produto-detalhes{display:block;margin-top:.125rem;font-size:.8125rem;line-height:1.15rem;color:var(--suave)}
 .produto-preco{flex-shrink:0;color:var(--primario);font-weight:700;font-variant-numeric:tabular-nums}
 .produto.inativo .produto-nome,.produto.inativo .produto-preco{color:var(--suave);font-weight:400}
