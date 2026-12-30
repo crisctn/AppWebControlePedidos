@@ -36,6 +36,9 @@ Controle de pedidos para uma pequena confeitaria artesanal. O app roda no navega
 
 - Atalhos para escolher a entrega (Hoje, Amanhã) e o sinal (metade ou total).
 - São obrigatórios: nome, telefone, data e hora da entrega e pelo menos um item.
+- O campo do nome busca no cadastro de clientes, por nome ou telefone. Ao escolher, o telefone é preenchido e a observação do cadastro aparece no formulário.
+- Cliente que não está no cadastro também pode ser digitado; **Salvar no cadastro de clientes** o guarda sem sair do pedido.
+- O pedido guarda o nome e o telefone do dia: mudar o cliente depois não altera pedidos já feitos.
 - Cada item é escolhido no cadastro de produtos, com busca pelo nome. O preço vem do cadastro e pode ser mudado só naquele pedido, para desconto ou cortesia (digite 0).
 - O pedido guarda o nome e o preço do dia: mudar o produto depois não altera pedidos já feitos.
 - Pedidos feitos antes do cadastro de produtos continuam com os itens como estavam.

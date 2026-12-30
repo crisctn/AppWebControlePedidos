@@ -73,8 +73,11 @@
       <button type="button" id="btnFechar" class="btn btn-leve !px-3" aria-label="Fechar"><i data-lucide="x"></i></button>
     </div>
     <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4">
-      <label class="bloco">Nome do cliente *<input name="nome" class="campo" required autocomplete="off"></label>
+      <label class="bloco">Nome do cliente *<input name="nome" class="campo" required autocomplete="off" list="opcoesClientes" placeholder="Busque no cadastro ou digite"></label>
+      <datalist id="opcoesClientes"></datalist>
       <label class="bloco">Telefone (WhatsApp) *<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" class="campo" required placeholder="(71) 99999-9999"></label>
+      <p id="obsCliente" class="obs hidden"></p>
+      <div id="blocoCadastrarCliente" class="atalhos hidden"><button type="button" id="btnCadastrarCliente">Salvar no cadastro de clientes</button></div>
       <div>
         <div class="grid grid-cols-2 gap-3">
           <label class="bloco min-w-0">Data da entrega *<input name="data" type="date" class="campo" required></label>

@@ -1,7 +1,7 @@
 /* Guarda os arquivos do app para ele abrir sem internet. Os pedidos não passam por aqui. */
 'use strict';
 
-const CACHE = 'confeitaria-app-v5', ESPERA_REDE = 3000;
+const CACHE = 'confeitaria-app-v6', ESPERA_REDE = 3000;
 const ARQUIVOS = ['./', 'css/tailwind.css', 'css/fontes.css', 'css/estilos.css',
   'fonts/Atkinson-400.woff2', 'fonts/Atkinson-700.woff2', 'fonts/Fraunces-600.woff2', 'img/logo.png',
   ...['icones', 'config', 'utilitarios', 'armazenamento', 'produtos', 'telefone', 'clientes', 'interface', 'formulario', 'backup', 'eventos', 'sincronizacao', 'app']

@@ -36,10 +36,19 @@ function salvarClientes() {
 const clientePorId = id => clientes.find(c => c.id === id);
 const clientesAtuais = () => clientes.filter(c => !c.excluido).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
+// Clientes com o nome usado na busca do pedido. O telefone só entra quando dois clientes têm o mesmo nome.
+function clientesParaPedido() {
+  const atuais = clientesAtuais(), vezes = new Map();
+  for (const c of atuais) { const n = semAcento(c.nome); vezes.set(n, (vezes.get(n) || 0) + 1); }
+  return atuais.map(c => ({ cliente: c, nome: vezes.get(semAcento(c.nome)) > 1 ? `${c.nome} - ${c.telefone}` : c.nome }));
+}
+const clientePorNome = nome => clientesParaPedido().find(c => semAcento(c.nome) === semAcento(nome))?.cliente;
+const clientePorContato = (nome, telefone) => clientesAtuais().find(c => semAcento(c.nome) === semAcento(nome) && numeroWa(c.telefone) === numeroWa(telefone));
+
 /* Tela de clientes */
 const telaClientes = $('telaClientes'), edicaoCliente = $('edicaoCliente'), formCliente = $('formCliente');
 const FC = n => formCliente.elements.namedItem(n);
-let clienteEditando = null, versaoClienteAberta;
+let clienteEditando = null, versaoClienteAberta, aoSalvarCliente;
 
 function linhaCliente(c) {
   return `<li><button type="button" class="produto" data-id="${esc(c.id)}">
@@ -57,7 +66,10 @@ function renderClientes() {
   $('vazioClientes').classList.toggle('hidden', vis.length > 0);
 }
 // Atualiza a tela depois de uma mudança aqui, em outra aba ou vinda do servidor.
-function clientesMudaram() { if (telaClientes.open) renderClientes(); }
+function clientesMudaram() {
+  if (telaClientes.open) renderClientes();
+  atualizarClientesDoForm();
+}
 
 function abrirClientes() {
   $('buscaClientes').value = '';
@@ -65,11 +77,13 @@ function abrirClientes() {
   telaClientes.showModal();
 }
 
-function abrirEdicaoCliente(c) {
+// "inicial" preenche um cliente novo; "aoSalvar" recebe o cliente gravado.
+function abrirEdicaoCliente(c, inicial = {}, aoSalvar) {
+  aoSalvarCliente = aoSalvar;
   clienteEditando = c ? c.id : null;
   versaoClienteAberta = c?.atualizado;
   formCliente.reset();
-  for (const campo of Object.keys(MAX_CLIENTE)) FC(campo).value = c ? c[campo] : '';
+  for (const campo of Object.keys(MAX_CLIENTE)) FC(campo).value = c ? c[campo] : inicial[campo] || '';
   $('tituloCliente').textContent = c ? 'Editar cliente' : 'Novo cliente';
   $('btnExcluirCliente').classList.toggle('hidden', !c);
   formCliente.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
@@ -103,6 +117,7 @@ function salvarCliente() {
   if (atual) Object.assign(atual, c); else clientes.push(c);
   const ok = salvarClientes();
   edicaoCliente.close();
+  aoSalvarCliente?.(c);
   clientesMudaram();
   if (ok) toast(atual ? 'Cliente salvo!' : 'Cliente cadastrado!');
 }

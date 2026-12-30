@@ -23,6 +23,7 @@ function atualizarForm() {
   $('restante').textContent = isNaN(s) ? 'Valor inválido' : s > t ? 'Sinal maior que o total' : brl(resto({ total: t, sinal: s, recebido: recebidoAtual().recebido }));
   $('blocoDataSinal').classList.toggle('hidden', !(s > 0));
   $('blocoEndereco').classList.toggle('hidden', F('forma').value !== 'entrega');
+  mostrarClienteDoForm();
 }
 
 function criarLinhaItem(item = {}) {
@@ -99,6 +100,54 @@ function atualizarProdutosDoForm() {
   $('semProdutos').classList.toggle('hidden', produtosAtivos().length > 0);
 }
 
+/* Cliente do pedido: escolher no cadastro preenche o telefone. O pedido guarda a própria cópia do nome e do telefone. */
+// Cliente que preencheu o telefone, e o que estava no campo antes dele.
+let clienteEscolhido = null;
+
+function preencherCliente(c) {
+  const tel = F('telefone');
+  const antes = clienteEscolhido && tel.value === clienteEscolhido.telefone ? clienteEscolhido.antes : tel.value;
+  tel.value = mascaraTel(c.telefone);
+  tel.removeAttribute('aria-invalid');
+  clienteEscolhido = { id: c.id, telefone: tel.value, antes };
+}
+
+function escolherCliente() {
+  const campo = F('nome'), c = clientePorNome(campo.value);
+  if (c) {
+    if (c.id !== clienteEscolhido?.id) preencherCliente(c);
+    // Entre clientes de mesmo nome, a opção traz também o telefone; no campo fica só o nome.
+    if (semAcento(campo.value) !== semAcento(c.nome)) campo.value = c.nome;
+  } else if (clienteEscolhido) {
+    // O nome continuou a ser digitado e virou outro: o telefone daquele cliente não vale mais.
+    if (F('telefone').value === clienteEscolhido.telefone) F('telefone').value = clienteEscolhido.antes;
+    clienteEscolhido = null;
+  }
+}
+
+function mostrarClienteDoForm() {
+  const nome = F('nome').value, c = clientePorContato(nome, F('telefone').value);
+  $('obsCliente').textContent = c?.obs ? `Observação do cadastro: ${c.obs}` : '';
+  $('obsCliente').classList.toggle('hidden', !c?.obs);
+  $('blocoCadastrarCliente').classList.toggle('hidden', !nome.trim() || !!c);
+}
+
+// Lista do campo de nome; chamada ao abrir o formulário e quando os clientes mudam.
+function atualizarClientesDoForm() {
+  $('opcoesClientes').replaceChildren(...clientesParaPedido().map(c => new Option(c.cliente.telefone, c.nome)));
+  mostrarClienteDoForm();
+}
+
+F('nome').addEventListener('input', escolherCliente);
+F('nome').addEventListener('change', e => {
+  // Ao sair do campo, mostra o nome exatamente como está no cadastro.
+  const c = clientePorNome(e.target.value);
+  if (c) e.target.value = c.nome;
+});
+$('btnCadastrarCliente').onclick = () => abrirEdicaoCliente(null, { nome: F('nome').value.trim(), telefone: F('telefone').value.trim() }, c => {
+  F('nome').value = c.nome;
+  preencherCliente(c);
+});
 
 aplicarMascaraTel(F('telefone'));
 
@@ -108,6 +157,7 @@ function abrirForm(p) {
   editando = p ? p.id : null;
   versaoAberta = p?.atualizado;
   form.reset();
+  clienteEscolhido = null;
   $('linhasItens').replaceChildren();
   form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
   F('status').innerHTML = opcoesStatus(p ? p.status : 'orcamento');
@@ -122,7 +172,7 @@ function abrirForm(p) {
     criarLinhaItem();
     F('data').value = hoje();
   }
-  atualizarProdutosDoForm();
+  atualizarProdutosDoForm(); atualizarClientesDoForm();
   $('tituloForm').textContent = p ? 'Editar pedido' : 'Novo pedido';
   $('btnExcluir').classList.toggle('hidden', !p);
   $('erro').classList.add('hidden');
